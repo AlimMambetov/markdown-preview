@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.scss";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeScript } from "@/components/ThemeScript";
+import { WideScript } from "@/components/WideScript";
 import { ImageLightbox } from "@/components/ImageLightbox";
+import { Sidebar } from "@/components/Sidebar";
+import { PageTransition } from "@/components/PageTransition";
+import { getTree, filterVisibleTree } from "@/lib/tree";
 
 export const metadata: Metadata = {
   title: "Markdown Preview",
@@ -12,14 +16,20 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const tree = filterVisibleTree(getTree());
+
   return (
     <html lang="ru" suppressHydrationWarning>
       <body>
         <ThemeScript />
-        <header className="site-header">
-          <ThemeToggle />
-        </header>
-        {children}
+        <WideScript />
+        <Sidebar tree={tree} />
+        <div className="layout-shell">
+          <SiteHeader />
+          <div className="layout-content">
+            <PageTransition>{children}</PageTransition>
+          </div>
+        </div>
         <ImageLightbox />
       </body>
     </html>

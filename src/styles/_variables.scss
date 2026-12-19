@@ -1,0 +1,20 @@
+:root,
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-soft: #f6f8fa;
+  --text: #1a1a1a;
+  --text-muted: #6a737d;
+  --border: #e1e4e8;
+  --accent: #0969da;
+  --code-bg: #f6f8fa;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1117;
+  --bg-soft: #161b22;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --border: #30363d;
+  --accent: #58a6ff;
+  --code-bg: #161b22;
+}

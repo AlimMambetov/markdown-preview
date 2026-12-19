@@ -1,25 +1,102 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { parseNavLink, type NavLink } from "./nav";
+import {
+	formatDateOnly,
+	formatDateTime,
+	formatTimeOnly,
+} from "./date";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
 export type NoteMeta = {
-	slug: string;        // "folder/note2" — путь относительно content/ без .md
+	slug: string;
 	title: string;
+	description?: string;
+	authors: string[];
+	cover?: string;
 	tags: string[];
 	date?: string;
+	time?: string;
+	updated?: string;
+	order?: number;
+	pinned?: boolean;
+	color?: string;
+	wide?: boolean;
+	expires?: string;
+	password?: string;
+	collection?: string;
+	prev?: NavLink;
+	next?: NavLink;
+	locked?: boolean;
 };
 
 export type Note = {
 	meta: NoteMeta;
-	content: string;     // Markdown без frontmatter
+	content: string;
 };
 
-/**
- * Рекурсивно обходит content/ и возвращает метаданные всех .md файлов.
- * Скрытые папки/файлы (.obsidian, .git, .trash) игнорируются.
- */
+function parseUpdated(
+	data: Record<string, any>,
+	fullPath: string
+): string | undefined {
+	const raw = data.updated;
+	if (raw === undefined) return undefined;
+	if (raw === true) {
+		try {
+			const st = fs.statSync(fullPath);
+			return formatDateTime(st.mtime);
+		} catch {
+			return undefined;
+		}
+	}
+	if (raw === false) return undefined;
+	return formatDateTime(raw);
+}
+
+function parseAuthors(raw: unknown): string[] {
+	if (typeof raw === "string") {
+		const s = raw.trim();
+		if (!s) return [];
+		return s.split(",").map((a) => a.trim()).filter(Boolean);
+	}
+	if (Array.isArray(raw)) {
+		return raw.map((a) => String(a).trim()).filter(Boolean);
+	}
+	return [];
+}
+
+function parseNoteMeta(
+	slug: string,
+	data: Record<string, any>,
+	fullPath: string
+): NoteMeta {
+	return {
+		slug,
+		title: data.title ?? path.basename(slug),
+		description:
+			typeof data.description === "string" ? data.description : undefined,
+		authors: parseAuthors(data.author),
+		cover: typeof data.cover === "string" ? data.cover : undefined,
+		tags: Array.isArray(data.tags) ? data.tags : [],
+		date: formatDateOnly(data.date),
+		time: formatTimeOnly(data.time),
+		updated: parseUpdated(data, fullPath),
+		order: typeof data.order === "number" ? data.order : undefined,
+		pinned: data.pinned === true,
+		color: typeof data.color === "string" ? data.color : undefined,
+		wide: data.wide === true,
+		expires: formatDateOnly(data.expires),
+		password: typeof data.password === "string" ? data.password : undefined,
+		collection:
+			typeof data.collection === "string" ? data.collection : undefined,
+		prev: parseNavLink(data.prev),
+		next: parseNavLink(data.next),
+		locked: data.locked === true,
+	};
+}
+
 export function getAllNotes(): NoteMeta[] {
 	const notes: NoteMeta[] = [];
 
@@ -35,7 +112,6 @@ export function getAllNotes(): NoteMeta[] {
 				const raw = fs.readFileSync(full, "utf8");
 				const { data } = matter(raw);
 
-				// если в frontmatter стоит publish: false — пропускаем
 				if (data.publish === false) continue;
 
 				const slug = path
@@ -44,12 +120,7 @@ export function getAllNotes(): NoteMeta[] {
 					.split(path.sep)
 					.join("/");
 
-				notes.push({
-					slug,
-					title: data.title ?? path.basename(slug),
-					tags: Array.isArray(data.tags) ? data.tags : [],
-					date: data.date ? String(data.date) : undefined,
-				});
+				notes.push(parseNoteMeta(slug, data, full));
 			}
 		}
 	}
@@ -61,12 +132,7 @@ export function getAllNotes(): NoteMeta[] {
 	return notes;
 }
 
-/**
- * Читает одну заметку по slug.
- * Возвращает null, если файла нет.
- */
 export function getNote(slug: string): Note | null {
-	// защита от path traversal: не даём выйти за пределы content/
 	const full = path.resolve(CONTENT_DIR, slug + ".md");
 	if (!full.startsWith(CONTENT_DIR + path.sep)) return null;
 	if (!fs.existsSync(full)) return null;
@@ -75,12 +141,7 @@ export function getNote(slug: string): Note | null {
 	const { data, content } = matter(raw);
 
 	return {
-		meta: {
-			slug,
-			title: data.title ?? path.basename(slug),
-			tags: Array.isArray(data.tags) ? data.tags : [],
-			date: data.date ? String(data.date) : undefined,
-		},
+		meta: parseNoteMeta(slug, data, full),
 		content,
 	};
 }

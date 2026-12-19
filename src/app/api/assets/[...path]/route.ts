@@ -52,7 +52,7 @@ function isLockedPath(rel: string): boolean {
 }
 
 export async function GET(
-	_req: Request,
+	req: Request,
 	{ params }: { params: Promise<{ path: string[] }> }
 ) {
 	const { path: parts } = await params;
@@ -69,6 +69,26 @@ export async function GET(
 
 	if (isLockedPath(rel)) {
 		return new NextResponse("Not found", { status: 404 });
+	}
+
+	const url = new URL(req.url);
+	const password = url.searchParams.get("password");
+
+	// Проверка пароля у файла-владельца (если это .md с password) — для вложений
+	// ищем ближайший index.md с password в папках-предках
+	const parts2 = rel.split("/").filter(Boolean);
+	let acc = "";
+	for (let i = 0; i < parts2.length - 1; i++) {
+		acc = acc ? `${acc}/${parts2[i]}` : parts2[i];
+		const indexMd = path.join(CONTENT_DIR, acc, "index.md");
+		if (fs.existsSync(indexMd)) {
+			const data = readFrontmatter(indexMd);
+			if (typeof data.password === "string" && data.password) {
+				if (!password || password !== data.password) {
+					return new NextResponse("Not found", { status: 404 });
+				}
+			}
+		}
 	}
 
 	const ext = path.extname(full).toLowerCase();

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 
 type State = {
 	src: string;
@@ -37,7 +38,7 @@ export function ImageLightbox() {
 		return () => document.removeEventListener("click", handler);
 	}, []);
 
-	// Esc + блокировка скролла
+	// Esc + клавиши зума + блокировка скролла (с компенсацией ширины скроллбара)
 	useEffect(() => {
 		if (!state) return;
 		const onKey = (e: KeyboardEvent) => {
@@ -46,11 +47,10 @@ export function ImageLightbox() {
 			if (e.key === "-") setScale((s) => Math.max(0.5, s - 0.25));
 		};
 		document.addEventListener("keydown", onKey);
-		const prevOverflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
+		lockScroll();
 		return () => {
 			document.removeEventListener("keydown", onKey);
-			document.body.style.overflow = prevOverflow;
+			unlockScroll();
 		};
 	}, [state, close]);
 

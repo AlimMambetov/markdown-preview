@@ -126,11 +126,11 @@ function resolveLocalPath(
 export type AssetsOptions = {
 	index: Map<string, string>;
 	currentSlug?: string;
-	code?: string;
+	password?: string;
 };
 
 export const remarkAssets: Plugin<[AssetsOptions], Root> = (options) => {
-	const { index, currentSlug, code } = options;
+	const { index, currentSlug, password } = options;
 
 	return (tree) => {
 		visit(tree, "text", (node, idx, parent) => {
@@ -172,7 +172,9 @@ export const remarkAssets: Plugin<[AssetsOptions], Root> = (options) => {
 					if (kind) {
 						const relPath = resolveLocalPath(file, index, currentSlug);
 						if (relPath) {
-							const qs = code ? `?code=${encodeURIComponent(code)}` : "";
+							const qs = password
+								? `?password=${encodeURIComponent(password)}`
+								: "";
 							src = `/api/assets/${relPath}${qs}`;
 						}
 					}

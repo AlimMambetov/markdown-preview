@@ -1,16 +1,17 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { formatDateOnly, formatTimeOnly } from "./date";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
 export type AccessFlags = {
 	visible: boolean;
 	locked: boolean;
-	code?: string;
+	password?: string;
 	ownVisible?: boolean;
 	ownLocked?: boolean;
-	ownCode?: string;
+	ownPassword?: string;
 	isUnderscore?: boolean;
 };
 
@@ -19,16 +20,31 @@ export type FileNode = AccessFlags & {
 	name: string;
 	slug: string;
 	title: string;
+	description?: string;
 	tags: string[];
+	date?: string;
+	time?: string;
+	expires?: string;
+	order?: number;
+	pinned?: boolean;
+	color?: string;
+	wide?: boolean;
+	collection?: string;
 };
 
-export type DirNode = Omit<AccessFlags, "code" | "ownCode"> & {
+export type DirNode = Omit<AccessFlags, "password" | "ownPassword"> & {
 	type: "dir";
 	name: string;
 	slug: string;
 	title: string;
+	description?: string;
 	children: TreeNode[];
 	hasIndex: boolean;
+	order?: number;
+	pinned?: boolean;
+	color?: string;
+	wide?: boolean;
+	collection?: string;
 };
 
 export type TreeNode = FileNode | DirNode;
@@ -36,7 +52,7 @@ export type TreeNode = FileNode | DirNode;
 function inheritFlagsForDir(
 	parent: AccessFlags,
 	own: { visible?: boolean; locked?: boolean; isUnderscore?: boolean }
-): Omit<AccessFlags, "code" | "ownCode"> {
+): Omit<AccessFlags, "password" | "ownPassword"> {
 	const visible =
 		own.visible !== undefined
 			? own.visible
@@ -60,7 +76,7 @@ function inheritFlagsForFile(
 	own: {
 		visible?: boolean;
 		locked?: boolean;
-		code?: string;
+		password?: string;
 		isUnderscore?: boolean;
 	}
 ): AccessFlags {
@@ -76,10 +92,10 @@ function inheritFlagsForFile(
 	return {
 		visible,
 		locked,
-		code: own.code,
+		password: own.password,
 		ownVisible: own.visible,
 		ownLocked: own.locked,
-		ownCode: own.code,
+		ownPassword: own.password,
 		isUnderscore: own.isUnderscore,
 	};
 }
@@ -128,7 +144,7 @@ function walk(
 				...parentFlags,
 				visible: flags.visible,
 				locked: flags.locked,
-				code: undefined,
+				password: undefined,
 			});
 
 			const indexFile = children.find(
@@ -145,8 +161,20 @@ function walk(
 				name: entry.name,
 				slug: rel,
 				title: dirTitle,
+				description:
+					typeof indexData.description === "string"
+						? indexData.description
+						: undefined,
 				children,
 				hasIndex: !!indexFile,
+				order: typeof indexData.order === "number" ? indexData.order : undefined,
+				pinned: indexData.pinned === true,
+				color: typeof indexData.color === "string" ? indexData.color : undefined,
+				wide: indexData.wide === true,
+				collection:
+					typeof indexData.collection === "string"
+						? indexData.collection
+						: undefined,
 				...flags,
 			});
 		} else if (entry.name.endsWith(".md")) {
@@ -156,7 +184,7 @@ function walk(
 			const flags = inheritFlagsForFile(parentFlags, {
 				visible: data.visible,
 				locked: data.locked,
-				code: data.code,
+				password: data.password,
 				isUnderscore: entry.name.startsWith("_"),
 			});
 
@@ -165,14 +193,29 @@ function walk(
 				name: entry.name,
 				slug,
 				title: data.title ?? path.basename(slug),
+				description:
+					typeof data.description === "string" ? data.description : undefined,
 				tags: Array.isArray(data.tags) ? data.tags : [],
+				date: formatDateOnly(data.date),
+				time: formatTimeOnly(data.time),
+				expires: formatDateOnly(data.expires),
+				order: typeof data.order === "number" ? data.order : undefined,
+				pinned: data.pinned === true,
+				color: typeof data.color === "string" ? data.color : undefined,
+				wide: data.wide === true,
+				collection:
+					typeof data.collection === "string" ? data.collection : undefined,
 				...flags,
 			});
 		}
 	}
 
 	result.sort((a, b) => {
+		if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
 		if (a.type !== b.type) return a.type === "dir" ? -1 : 1;
+		if (a.order !== undefined && b.order !== undefined) return a.order - b.order;
+		if (a.order !== undefined) return -1;
+		if (b.order !== undefined) return 1;
 		return a.name.localeCompare(b.name, "ru");
 	});
 
@@ -214,32 +257,58 @@ export function getBreadcrumbs(
 	for (const part of parts) {
 		acc = acc ? `${acc}/${part}` : part;
 		const node = findNode(acc);
-		const label =
-			node && "title" in node && node.title ? node.title : part;
+		const label = node && "title" in node && node.title ? node.title : part;
 		crumbs.push({ label, href: `/${acc}` });
 	}
 
 	return crumbs;
 }
 
-/**
- * Виден ли узел в списке на верхнем уровне (главная).
- * Скрыты: visible=false, locked, code, _-префикс.
- */
 export function isVisibleInList(node: TreeNode): boolean {
 	if (node.locked) return false;
 	if (!node.visible) return false;
 	if (node.isUnderscore) return false;
-	if (node.type === "file" && node.ownCode) return false;
+	if (node.type === "file" && node.ownPassword) return false;
 	return true;
 }
 
-/**
- * Виден ли дочерний узел внутри уже открытой папки.
- */
 export function isVisibleInChildren(node: TreeNode): boolean {
 	if (node.locked) return false;
 	if (node.ownVisible === false) return false;
 	if (node.isUnderscore) return false;
 	return true;
+}
+
+
+export function filterVisibleTree(nodes: TreeNode[]): TreeNode[] {
+	const result: TreeNode[] = [];
+
+	for (const n of nodes) {
+		if (!isVisibleInList(n)) continue;
+		if (n.type === "dir") {
+			const children = n.children
+				.filter((c) => isVisibleInChildren(c))
+				.map((c) =>
+					c.type === "dir" ? { ...c, children: filterVisibleChildren(c.children) } : c
+				);
+			result.push({ ...n, children });
+		} else {
+			result.push(n);
+		}
+	}
+
+	return result;
+}
+
+function filterVisibleChildren(nodes: TreeNode[]): TreeNode[] {
+	const result: TreeNode[] = [];
+	for (const n of nodes) {
+		if (!isVisibleInChildren(n)) continue;
+		if (n.type === "dir") {
+			result.push({ ...n, children: filterVisibleChildren(n.children) });
+		} else {
+			result.push(n);
+		}
+	}
+	return result;
 }

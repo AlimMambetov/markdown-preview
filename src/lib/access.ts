@@ -2,17 +2,24 @@ import type { TreeNode } from "./tree";
 
 export type AccessResult =
 	| { ok: true }
-	| { ok: false; reason: "locked" | "code" };
+	| { ok: false; reason: "locked" | "password" | "expired" };
 
 export function checkAccess(
 	node: TreeNode,
-	providedCode: string | undefined
+	providedPassword: string | undefined
 ): AccessResult {
 	if (node.locked) return { ok: false, reason: "locked" };
 
-	if (node.type === "file" && node.code) {
-		if (!providedCode || providedCode !== node.code) {
-			return { ok: false, reason: "code" };
+	if (node.type === "file" && node.expires) {
+		const exp = new Date(node.expires);
+		if (!isNaN(exp.getTime()) && Date.now() > exp.getTime()) {
+			return { ok: false, reason: "expired" };
+		}
+	}
+
+	if (node.type === "file" && node.password) {
+		if (!providedPassword || providedPassword !== node.password) {
+			return { ok: false, reason: "password" };
 		}
 	}
 

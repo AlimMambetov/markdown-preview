@@ -17,7 +17,7 @@ function buildExistingSet(): Set<string> {
 	function collect(nodes: ReturnType<typeof getTree>) {
 		for (const n of nodes) {
 			if (n.type === "file") {
-				if (!n.locked && !n.code) {
+				if (!n.locked && !n.password) {
 					existing.add(n.slug);
 				}
 			} else {
@@ -56,9 +56,8 @@ function preprocessExternalEmbeds(md: string): string {
 
 		const driveId = extractDriveId(url);
 
-		// Google Drive без расширения — iframe (универсально: видео, аудио, картинки, PDF)
 		if (driveId && !ext) {
-			return `<iframe class="pdf-embed" src="https://drive.google.com/file/d/${driveId}/preview?embedded=true" allowfullscreen referrerpolicy="no-referrer" style="width:100%;aspect-ratio:16/9;border:0;border-radius:6px;"></iframe>`;
+			return `<iframe src="https://drive.google.com/file/d/${driveId}/preview?embedded=true" allowfullscreen referrerpolicy="no-referrer" style="width:100%;aspect-ratio:16/9;border:0;border-radius:6px;"></iframe>`;
 		}
 
 		const kind = kindByExt(ext);
@@ -99,7 +98,7 @@ function preprocessExternalEmbeds(md: string): string {
 export async function renderMarkdown(
 	md: string,
 	currentSlug?: string,
-	code?: string
+	password?: string
 ): Promise<string> {
 	const existing = buildExistingSet();
 	const index = buildAssetIndex();
@@ -108,7 +107,7 @@ export async function renderMarkdown(
 
 	const file = await unified()
 		.use(remarkParse)
-		.use(remarkAssets, { index, currentSlug, code })
+		.use(remarkAssets, { index, currentSlug, password })
 		.use(remarkGfm)
 		.use(remarkWikiLinks, { existing })
 		.use(remarkRehype, { allowDangerousHtml: true })

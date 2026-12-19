@@ -7,9 +7,12 @@ import {
 } from "@/lib/tree";
 import { checkAccess } from "@/lib/access";
 import { renderMarkdown } from "@/lib/markdown";
+import { buildCollectionNav, resolveNoteNav } from "@/lib/collectionNav";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NodeList } from "@/components/NodeList";
+import { NoteNavigation } from "@/components/NoteNavigation";
 
 export async function generateStaticParams() {
 	const fileParams = getAllNotes().map((n) => ({
@@ -17,7 +20,6 @@ export async function generateStaticParams() {
 	}));
 
 	const dirParams: { slug: string[] }[] = [];
-
 	function collectDirs(nodes: ReturnType<typeof getTree>) {
 		for (const n of nodes) {
 			if (n.type === "dir") {
@@ -26,7 +28,6 @@ export async function generateStaticParams() {
 			}
 		}
 	}
-
 	collectDirs(getTree());
 
 	return [...fileParams, ...dirParams];
@@ -37,16 +38,16 @@ export default async function CatchAllPage({
 	searchParams,
 }: {
 	params: Promise<{ slug: string[] }>;
-	searchParams: Promise<{ code?: string }>;
+	searchParams: Promise<{ password?: string }>;
 }) {
 	const { slug } = await params;
-	const { code } = await searchParams;
+	const { password } = await searchParams;
 	const slugStr = slug.join("/");
 
 	const node = findNode(slugStr);
 	if (!node) notFound();
 
-	const access = checkAccess(node, code);
+	const access = checkAccess(node, password);
 	if (!access.ok) notFound();
 
 	const crumbs = getBreadcrumbs(slugStr);
@@ -61,7 +62,7 @@ export default async function CatchAllPage({
 		if (indexFile) {
 			const note = getNote(indexFile.slug);
 			if (note) {
-				indexHtml = await renderMarkdown(note.content, note.meta.slug, code);
+				indexHtml = await renderMarkdown(note.content, note.meta.slug, password);
 			}
 		}
 
@@ -72,9 +73,31 @@ export default async function CatchAllPage({
 		);
 
 		return (
-			<main className="container">
+			<main
+				className="container"
+				style={
+					node.color
+						? ({ "--accent": node.color } as React.CSSProperties)
+						: undefined
+				}
+			>
 				<Breadcrumbs items={crumbs} />
 				<h1 className="home__title">{node.title}</h1>
+
+				{node.description && (
+					<p className="note__description">{node.description}</p>
+				)}
+
+				{node.collection && (
+					<p className="note__meta">
+						<span>
+							Подборка:{" "}
+							<Link href={`/collections/${encodeURIComponent(node.collection)}`}>
+								{node.collection}
+							</Link>
+						</span>
+					</p>
+				)}
 
 				{indexFile && (
 					<div
@@ -92,12 +115,52 @@ export default async function CatchAllPage({
 	const note = getNote(node.slug);
 	if (!note) notFound();
 
-	const html = await renderMarkdown(note.content, note.meta.slug, code);
+	const html = await renderMarkdown(note.content, note.meta.slug, password);
+
+	const collectionNav = buildCollectionNav();
+	const nav = resolveNoteNav(note.meta, collectionNav);
 
 	return (
-		<article className="container note">
+		<article
+			className="container note"
+			style={
+				note.meta.color
+					? ({ "--accent": note.meta.color } as React.CSSProperties)
+					: undefined
+			}
+		>
 			<Breadcrumbs items={crumbs} />
+			<NoteNavigation
+				prev={nav.prev}
+				next={nav.next}
+				order={note.meta.order}
+				variant="header"
+			/>
 			<h1 className="note__title">{note.meta.title}</h1>
+
+			{note.meta.description && (
+				<p className="note__description">{note.meta.description}</p>
+			)}
+
+			<div className="note__meta">
+				{note.meta.authors.length > 0 && (
+					<span>
+						{note.meta.authors.length === 1 ? "Автор" : "Авторы"}:{" "}
+						{note.meta.authors.join(", ")}
+					</span>
+				)}
+				{note.meta.date && <span>Дата: {note.meta.date}</span>}
+				{note.meta.time && <span>Время: {note.meta.time}</span>}
+				{note.meta.updated && <span>Обновлено: {note.meta.updated}</span>}
+				{note.meta.collection && (
+					<span>
+						Подборка:{" "}
+						<Link href={`/collections/${encodeURIComponent(note.meta.collection)}`}>
+							{note.meta.collection}
+						</Link>
+					</span>
+				)}
+			</div>
 
 			{note.meta.tags.length > 0 && (
 				<ul className="note__tags">
@@ -110,6 +173,13 @@ export default async function CatchAllPage({
 			<div
 				className="note__content"
 				dangerouslySetInnerHTML={{ __html: html }}
+			/>
+
+			<NoteNavigation
+				prev={nav.prev}
+				next={nav.next}
+				order={note.meta.order}
+				variant="footer"
 			/>
 		</article>
 	);
