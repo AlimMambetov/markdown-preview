@@ -10,6 +10,8 @@ import rehypeStringify from "rehype-stringify";
 import { remarkWikiLinks } from "./wikilinks";
 import { remarkAssets, buildAssetIndex } from "./assets";
 import { getTree } from "./tree";
+import { remarkCallouts } from "./callouts";
+
 
 function buildExistingSet(): Set<string> {
 	const existing = new Set<string>();
@@ -110,6 +112,7 @@ export async function renderMarkdown(
 		.use(remarkAssets, { index, currentSlug, password })
 		.use(remarkGfm)
 		.use(remarkWikiLinks, { existing })
+		.use(remarkCallouts)
 		.use(remarkRehype, { allowDangerousHtml: true })
 		.use(rehypeRaw)
 		.use(rehypeSlug)

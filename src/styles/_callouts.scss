@@ -1,0 +1,152 @@
+.callout {
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--callout-accent, var(--accent));
+  border-radius: 8px;
+  background: var(--callout-bg, var(--bg-soft));
+  overflow: hidden;
+
+  &__header,
+  &__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.85rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--callout-accent, var(--accent));
+    background: var(--callout-bg, var(--bg-soft));
+  }
+
+  &__summary {
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &__chevron-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: transform 0.15s ease;
+  }
+
+  &__chevron {
+    width: 14px;
+    height: 14px;
+  }
+
+  &__details[open] > &__summary &__chevron-wrap {
+    transform: rotate(90deg);
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  &__icon-svg {
+    width: 16px;
+    height: 16px;
+    color: var(--callout-accent, var(--accent));
+    flex-shrink: 0;
+  }
+
+  &__title {
+    line-height: 1.2;
+  }
+
+  &__body {
+    padding: 0.6rem 0.85rem 0.75rem;
+    color: var(--text);
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  &--note,
+  &--info,
+  &--abstract {
+    --callout-accent: #0969da;
+    --callout-bg: rgba(9, 105, 218, 0.08);
+  }
+
+  &--tip,
+  &--success {
+    --callout-accent: #1a7f37;
+    --callout-bg: rgba(26, 127, 55, 0.08);
+  }
+
+  &--question,
+  &--faq {
+    --callout-accent: #8250df;
+    --callout-bg: rgba(130, 80, 223, 0.08);
+  }
+
+  &--warning,
+  &--todo {
+    --callout-accent: #9a6700;
+    --callout-bg: rgba(154, 103, 0, 0.1);
+  }
+
+  &--failure,
+  &--danger,
+  &--bug {
+    --callout-accent: #cf222e;
+    --callout-bg: rgba(207, 34, 46, 0.08);
+  }
+
+  &--example,
+  &--quote {
+    --callout-accent: #6e7781;
+    --callout-bg: rgba(110, 119, 129, 0.1);
+  }
+
+  &--important {
+    --callout-accent: #bf3989;
+    --callout-bg: rgba(191, 57, 137, 0.08);
+  }
+}
+
+:root[data-theme="dark"] .callout {
+  &--note,
+  &--info,
+  &--abstract {
+    --callout-bg: rgba(88, 166, 255, 0.12);
+  }
+  &--tip,
+  &--success {
+    --callout-bg: rgba(63, 185, 80, 0.12);
+  }
+  &--question,
+  &--faq {
+    --callout-bg: rgba(163, 113, 247, 0.14);
+  }
+  &--warning,
+  &--todo {
+    --callout-bg: rgba(210, 153, 34, 0.14);
+  }
+  &--failure,
+  &--danger,
+  &--bug {
+    --callout-bg: rgba(248, 81, 73, 0.12);
+  }
+  &--example,
+  &--quote {
+    --callout-bg: rgba(139, 148, 158, 0.14);
+  }
+  &--important {
+    --callout-bg: rgba(219, 109, 186, 0.12);
+  }
+}

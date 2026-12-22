@@ -6,6 +6,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -94,4 +95,36 @@ svg {
 .empty {
   color: var(--text-muted);
   padding: 1rem 0;
+}
+
+// UI-хром (не выделять текст)
+.site-header,
+.mobile-nav,
+.sidebar,
+.sidebar-toggle,
+.breadcrumbs,
+.note__meta,
+.note__tags,
+.note__description,
+.note-nav,
+.node-list__count,
+.node-list__order,
+.node-list__collection,
+.node-list__tags,
+.tag-cloud,
+.callout__header,
+.callout__summary,
+.callout__title,
+.theme-toggle,
+.wide-toggle,
+.note__cover {
+  user-select: none;
+}
+
+// Разрешаем выделение внутри контента и в полях ввода
+.note__content,
+input,
+textarea,
+[contenteditable="true"] {
+  user-select: text;
 }

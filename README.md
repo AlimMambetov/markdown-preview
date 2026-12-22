@@ -1,6 +1,6 @@
 # Markdown Preview (Obsidian Site)
 
-Next.js-сайт, который читает Markdown-заметки из vault Obsidian (`content/`) и отображает их как статический сайт: вложенные папки, wiki-links, медиа (изображения, видео, аудио, PDF), опции frontmatter, коллекции, теги, поиск, темы, сайдбар с деревом, широкий режим и систему доступа.
+Next.js-сайт, который читает Markdown-заметки из vault Obsidian (`content/`) и отображает их как статический сайт: вложенные папки, wiki-links, медиа (изображения, видео, аудио, PDF), callouts, опции frontmatter, коллекции, теги, поиск, темы, сайдбар с деревом, широкий режим и систему доступа.
 
 ## Стек
 
@@ -10,21 +10,21 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - SCSS (партиалы в `src/styles/`, точка входа — `src/app/globals.scss`)
 - unified / remark / rehype — парсинг Markdown → HTML
 - gray-matter — frontmatter (YAML)
-- rehype-raw — пропуск сырого HTML (video/audio/iframe)
-- lucide-react — SVG-иконки
+- rehype-raw — пропуск сырого HTML (video/audio/iframe/callouts)
+- lucide-react / lucide-static — SVG-иконки
 - sass — компиляция SCSS
-- Git LFS — медиа в `content/` (см. раздел «Git LFS»)
+- Git LFS — медиа в `content/`
 
 ## Структура проекта
 
 - `content/` — vault Obsidian, единственный источник контента
-  - `_assets/` — вложения по умолчанию (скрыта из списков и дерева из-за `_`)
+  - `_assets/` — вложения по умолчанию (скрыта из списков/дерева/поиска)
   - `folder/` — пример вложенной папки (`deep/`, `note2.md`, медиа)
   - `book/` — пример папки для prev/next + collection
   - `test.md`, `links.md`, медиа и PDF в корне
 - `src/app/`
   - `[...slug]/page.tsx` — catch-all: файлы и папки
-  - `api/assets/[...path]/route.ts` — раздача локальных медиа и PDF из `content/`
+  - `api/assets/[...path]/route.ts` — раздача локальных медиа и PDF
   - `collections/page.tsx`, `collections/[name]/page.tsx` — подборки
   - `tags/page.tsx`, `tags/[tag]/page.tsx` — теги
   - `search/page.tsx` — поиск
@@ -35,9 +35,9 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - `src/components/`
   - `Breadcrumbs.tsx`, `ImageLightbox.tsx`, `NodeList.tsx`, `NoteNavigation.tsx`, `PageTransition.tsx`, `SearchInput.tsx`, `Sidebar.tsx`, `SidebarTree.tsx`, `SiteHeader.tsx`, `TagFilter.tsx`, `ThemeScript.tsx`, `ThemeToggle.tsx`, `WideToggle.tsx`, `WideScript.tsx`
 - `src/lib/`
-  - `access.ts`, `assets.ts`, `collectionNav.ts`, `cover.ts`, `date.ts`, `markdown.ts`, `nav.ts`, `notes.ts`, `scrollLock.ts`, `search.ts`, `tags.ts`, `theme.ts`, `tree.ts`, `wideMode.ts`, `wikilinks.ts`
+  - `access.ts`, `assets.ts`, `callouts.ts`, `collectionNav.ts`, `cover.ts`, `date.ts`, `markdown.ts`, `nav.ts`, `notes.ts`, `scrollLock.ts`, `search.ts`, `tags.ts`, `theme.ts`, `tree.ts`, `wideMode.ts`, `wikilinks.ts`
 - `src/styles/`
-  - `_variables.scss`, `_base.scss`, `_header.scss`, `_breadcrumbs.scss`, `_node-list.scss`, `_note.scss`, `_wikilinks.scss`, `_not-found.scss`, `_lightbox.scss`, `_media.scss`, `_note-nav.scss`, `_sidebar.scss`, `_tags.scss`, `_search.scss`, `_transition.scss`
+  - `_variables.scss`, `_base.scss`, `_header.scss`, `_breadcrumbs.scss`, `_node-list.scss`, `_note.scss`, `_wikilinks.scss`, `_not-found.scss`, `_lightbox.scss`, `_media.scss`, `_note-nav.scss`, `_sidebar.scss`, `_tags.scss`, `_search.scss`, `_callouts.scss`, `_transition.scss`
 - `public/` — статика
 - `next.config.ts`, `package.json`, `tsconfig.json`, `.gitattributes`
 
@@ -45,11 +45,13 @@ Next.js-сайт, который читает Markdown-заметки из vault
 
 ### Контент и роутинг
 - Чтение всех `.md` из `content/` (скрытые `.`-файлы/папки игнорируются).
-- Главная `/` — корневые папки и файлы; `/folder` — содержимое папки; `index.md` рендерится как описание папки (его `title`, `tags`, `description`, `order`, `pinned`, `color`, `cover`, `collection`).
+- Главная `/` — корневые папки и файлы; `/folder` — содержимое папки; `index.md` рендерится как описание папки (`title`, `tags`, `description`, `order`, `pinned`, `color`, `cover`, `collection`).
 - Вложенность любой глубины; `generateStaticParams` (SSG); хлебные крошки; плавная смена страниц (fade, `prefers-reduced-motion`).
 
 ### Markdown
-Пайплайн: md → preprocessExternalEmbeds → remark-parse → remarkAssets → remark-gfm → remarkWikiLinks → remark-rehype → rehype-raw → rehype-slug → rehype-autolink-headings → rehype-stringify → html. GFM, заголовки с `id`, якорные ссылки, сырой HTML.
+Пайплайн: md → preprocessExternalEmbeds → remark-parse → remarkAssets → remark-gfm → remarkWikiLinks → remarkCallouts → remark-rehype → rehype-raw → rehype-slug → rehype-autolink-headings → rehype-stringify → html.
+
+Поддерживается GFM (таблицы, чекбоксы, зачёркивание, сноски, автоссылки), заголовки с `id`, якорные ссылки, сырой HTML, callouts.
 
 ### Wiki-links
 - `[[test]]`, `[[folder/note2]]`, алиасы `[[...|alias]]`, якоря `[[test#Заголовок]]`.
@@ -62,6 +64,14 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - `![[nonexistent.png]]` → *[вложение не найдено: ...]*
 - Поиск локальных файлов: явный путь → относительно заметки (`_assets`/`_resources` предков) → глобальный индекс.
 - Раздача через `/api/assets/[...path]`: MIME, path traversal protection, проверка `locked`/`password` у папок-предков, проброс `?password=`.
+
+### Callouts
+- Типы: `note`, `info`, `tip`, `success`, `question`, `warning`, `failure`, `danger`, `bug`, `example`, `quote`, `abstract`, `todo`, `faq`, `important`.
+- Синтаксис: `> [!type]`, `> [!type] Заголовок`, `> [!type]-` (свёрнут), `> [!type]+` (развёрнут).
+- Рендер: `<div class="callout callout--type">` (или `<details>` для свёрнутых), заголовок с SVG-иконкой (`lucide-static`), тело с Markdown-контентом.
+- Стрелка `ChevronRight` в `<summary>` поворачивается при открытии.
+- Цвета по типам через CSS-переменные `--callout-accent` / `--callout-bg`, адаптированы для тёмной темы.
+- Заголовки/иконки callout — `user-select: none` (тело — выделяется).
 
 ### Лайтбокс
 - Клик по картинке → полноэкранный оверлей; зум (колесо/кнопки/клавиши), перетаскивание, закрытие (фон/`✕`/Esc), `scrollLock` с компенсацией ширины скроллбара.
@@ -76,6 +86,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - Верхняя шапка: «Главная», «Подборки», «Теги», «Поиск» (иконки lucide), ширина синхронизирована с `.container` (820 / 1100 при `wide`), активный пункт — цвет `--accent` + фон `--bg-soft` + рамка `--border`.
 - Нижний мобильный бар: «Меню», «Главная», «Подборки», «Теги», «Поиск»; активный пункт — цвет + фон + рамка.
 - Кнопка темы — в шапке сайдбара.
+- В `_header.scss` медиа-правило 641–1180px (`padding-left: 4rem; padding-top: 1.3rem`) для выравнивания шапки при незакреплённом сайдбаре.
 
 ### Опции frontmatter
 
@@ -114,7 +125,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - Иконка `Search` в шапке/нижнем баре → `/search`.
 - Поле с debounce 200ms (`SearchInput`, `router.replace`), серверный поиск по `title`, `tags`, `description`, содержимому (без frontmatter).
 - Исключаются `locked`, `password`, `visible: false`.
-- Подсветка `<mark>`, сортировка по релевантности (title > tags > description > content), минимум 2 символа.
+- Подсветка `<mark>`, сортировка по релевантности, минимум 2 символа.
 - Результаты: иконка, `title`, теги, `description`, сниппет (путь не выводится).
 
 ### Система доступа
@@ -130,14 +141,17 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - SVG-иконки `lucide-react` (именованные импорты), выравнивание `inline-flex` + `gap`.
 - `NoteNavigation` адаптивен: верхняя скрывается при отсутствии скролла; на мобилке — только иконки-стрелки, кнопки шире.
 - Активная навигация: цвет + фон + рамка (без `font-weight`, чтобы не дёргалась).
+- `user-select: none` на UI-хроме (шапка, сайдбар, дерево, хлебные крошки, бейджи, теги, callout-заголовки, кнопки); `user-select: text` на `.note__content` и полях ввода.
+- `-webkit-tap-highlight-color: transparent` (нет синей подсветки при тапе на мобилке).
+- Стили разбиты на партиалы в `src/styles/`.
 
 ### Git LFS
 - `.gitattributes` отслеживает только `content/**/*` (изображения, видео, аудио, PDF).
-- Новые медиафайлы в `content/` автоматически идут через LFS. Старые (если были закоммичены до LFS) остаются в истории как обычные объекты, пока не выполнена миграция (`git lfs migrate import --include="content/**" --everything`, с force-push).
+- Новые медиафайлы в `content/` автоматически идут через LFS. Старые (если были закоммичены до LFS) остаются в истории, пока не выполнена миграция (`git lfs migrate import --include="content/**" --everything`, с force-push).
 - Все, кто клонирует репозиторий, должны иметь установленный `git-lfs`.
 
 ## Что пока НЕ реализовано
-- Callouts, backlinks, граф связей, подсветка кода.
+- Backlinks (обратные ссылки), граф связей, подсветка кода.
 - `password`-доступ для SSG (при `next build` страницы с `password` требуют динамики).
 - Проверка `password` для медиа — только у папок-предков.
 - `layout` (типы раскладки book/slides/note).
@@ -149,7 +163,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - `npm run start`
 
 ## Зависимости
-dependencies: next, react, react-dom, gray-matter, unified, remark-parse, remark-gfm, remark-rehype, rehype-raw, rehype-slug, rehype-autolink-headings, rehype-stringify, unist-util-visit, lucide-react.
+dependencies: next, react, react-dom, gray-matter, unified, remark-parse, remark-gfm, remark-rehype, rehype-raw, rehype-slug, rehype-autolink-headings, rehype-stringify, unist-util-visit, lucide-react, lucide-static.
 devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 
 ## Известные особенности
@@ -163,3 +177,4 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `NoteNavigation` — клиентский (`ResizeObserver`).
 - В `_header.scss` правило 641–1180px синхронизировано с `PINNED_MIN_WIDTH`.
 - `searchNotes` использует `notes.ts` (`fs`) — серверный; `SearchInput`/`TagFilter` — клиентские.
+- `callouts.ts` использует `lucide-static` (SVG-строки) — серверный; цвета через CSS-переменные, адаптированы для тёмной темы.
