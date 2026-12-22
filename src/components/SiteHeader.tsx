@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Home, Library, Menu } from "lucide-react";
+import { Hash, Home, Library, Menu } from "lucide-react";
 
 type NavItem = {
 	href: string;
@@ -12,6 +12,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
 	{ href: "/", label: "Главная", icon: Home },
 	{ href: "/collections", label: "Подборки", icon: Library },
+	{ href: "/tags", label: "Теги", icon: Hash },
 ];
 
 export function SiteHeader() {

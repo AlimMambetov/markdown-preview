@@ -188,7 +188,9 @@ export default async function CatchAllPage({
 			{note.meta.tags.length > 0 && (
 				<ul className="note__tags">
 					{note.meta.tags.map((tag) => (
-						<li key={tag}>#{tag}</li>
+						<li key={tag}>
+							<Link href={`/tags/${encodeURIComponent(String(tag))}`}>#{tag}</Link>
+						</li>
 					))}
 				</ul>
 			)}

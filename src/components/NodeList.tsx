@@ -77,7 +77,17 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 							)}
 							{node.tags.length > 0 && (
 								<span className="node-list__tags">
-									{node.tags.map((t) => `#${t}`).join(" ")}
+									{node.tags.map((t, i) => (
+										<span key={t}>
+											{i > 0 && " "}
+											<Link
+												href={`/tags/${encodeURIComponent(String(t))}`}
+												className="node-list__tag-link"
+											>
+												#{t}
+											</Link>
+										</span>
+									))}
 								</span>
 							)}
 							{node.description && (
