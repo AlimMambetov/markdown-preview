@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { TagFilter } from "@/components/TagFilter";
 import { getAllTags } from "@/lib/tags";
 
 export default function TagsPage() {
@@ -18,19 +18,7 @@ export default function TagsPage() {
 			{tags.length === 0 ? (
 				<p className="empty">Тегов пока нет</p>
 			) : (
-				<ul className="tag-cloud">
-					{tags.map(({ tag, count }) => (
-						<li key={tag} className="tag-cloud__item">
-							<Link
-								href={`/tags/${encodeURIComponent(tag)}`}
-								className="tag-cloud__link"
-							>
-								#{tag}
-								<span className="tag-cloud__count">{count}</span>
-							</Link>
-						</li>
-					))}
-				</ul>
+				<TagFilter tags={tags} />
 			)}
 		</main>
 	);

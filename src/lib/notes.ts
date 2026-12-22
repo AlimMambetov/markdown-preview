@@ -26,6 +26,7 @@ export type NoteMeta = {
 	collection?: string;
 	prev?: NavLink;
 	next?: NavLink;
+	visible?: boolean;
 };
 
 export type Note = {
@@ -91,6 +92,7 @@ function parseNoteMeta(
 			typeof data.collection === "string" ? data.collection : undefined,
 		prev: parseNavLink(data.prev),
 		next: parseNavLink(data.next),
+		visible: data.visible !== false,
 	};
 }
 

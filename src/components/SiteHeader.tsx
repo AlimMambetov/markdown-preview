@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Hash, Home, Library, Menu } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Hash, Home, Library, Menu, Search } from "lucide-react";
 
 type NavItem = {
 	href: string;
@@ -13,9 +14,18 @@ const NAV_ITEMS: NavItem[] = [
 	{ href: "/", label: "Главная", icon: Home },
 	{ href: "/collections", label: "Подборки", icon: Library },
 	{ href: "/tags", label: "Теги", icon: Hash },
+	{ href: "/search", label: "Поиск", icon: Search },
 ];
 
+function isActive(pathname: string | null, href: string): boolean {
+	if (!pathname) return false;
+	if (href === "/") return pathname === "/";
+	return pathname === href || pathname.startsWith(href + "/");
+}
+
 export function SiteHeader() {
+	const pathname = usePathname();
+
 	const openSidebar = () => {
 		window.dispatchEvent(new Event("sidebar-toggle"));
 	};
@@ -26,11 +36,13 @@ export function SiteHeader() {
 				<nav className="site-header__nav" aria-label="Навигация">
 					{NAV_ITEMS.map((item) => {
 						const Icon = item.icon;
+						const active = isActive(pathname, item.href);
 						return (
 							<Link
 								key={item.href}
 								href={item.href}
-								className="site-header__link"
+								className={`site-header__link${active ? " site-header__link--active" : ""}`}
+								aria-current={active ? "page" : undefined}
 							>
 								<Icon size={16} />
 								{item.label}
@@ -55,11 +67,13 @@ export function SiteHeader() {
 
 				{NAV_ITEMS.map((item) => {
 					const Icon = item.icon;
+					const active = isActive(pathname, item.href);
 					return (
 						<Link
 							key={item.href}
 							href={item.href}
-							className="mobile-nav__item"
+							className={`mobile-nav__item${active ? " mobile-nav__item--active" : ""}`}
+							aria-current={active ? "page" : undefined}
 							title={item.label}
 						>
 							<span className="mobile-nav__icon" aria-hidden="true">
