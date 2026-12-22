@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ChevronRight, FileText, Folder } from "lucide-react";
 import type { TreeNode } from "@/lib/tree";
 
 function TreeNodeItem({
@@ -21,7 +22,8 @@ function TreeNodeItem({
 					className="sidebar-tree__link sidebar-tree__link--file"
 					style={{ paddingLeft: `${depth * 0.9 + 0.6}rem` }}
 				>
-					📄 {node.title}
+					<FileText size={14} />
+					{node.title}
 				</Link>
 			</li>
 		);
@@ -43,10 +45,11 @@ function TreeNodeItem({
 					aria-label={open ? "Свернуть" : "Развернуть"}
 					disabled={!hasChildren}
 				>
-					▸
+					<ChevronRight size={14} />
 				</button>
 				<Link href={`/${node.slug}`} className="sidebar-tree__link">
-					📁 {node.title}
+					<Folder size={14} />
+					{node.title}
 				</Link>
 			</div>
 

@@ -7,7 +7,7 @@
   &__item {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 0.75rem;
     padding: 0.6rem 0.9rem;
     border: 1px solid var(--border);
@@ -20,8 +20,34 @@
     }
   }
 
+  &__item--pinned {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent) inset;
+  }
+
+  &__cover {
+    display: block;
+    width: 84px;
+    height: 48px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    flex: 0 0 auto;
+    background: var(--bg);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
   &__dir,
   &__file {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     font-weight: 600;
     font-size: 1rem;
   }
@@ -35,6 +61,16 @@
     color: var(--text-muted);
   }
 
+  &__count {
+    font-size: 0.75rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
   &__order {
     font-size: 0.8rem;
     padding: 0.15rem 0.45rem;
@@ -43,50 +79,28 @@
     background: var(--bg);
     color: var(--text-muted);
   }
-}
 
-.node-list__item--pinned {
-  border-color: var(--accent);
-}
-
-.node-list__series {
-  font-size: 0.8rem;
-  padding: 0.15rem 0.45rem;
-  border-radius: 999px;
-  border: 1px dashed var(--border);
-  color: var(--text-muted);
-}
-
-.node-list__desc {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  flex-basis: 100%;
-}
-
-.node-list__collection {
-  font-size: 0.8rem;
-  padding: 0.15rem 0.45rem;
-  border-radius: 999px;
-  border: 1px dashed var(--border);
-  color: var(--text-muted);
-  text-decoration: none;
-  transition:
-    border-color 0.15s,
-    color 0.15s;
-
-  &:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+  &__collection {
+    font-size: 0.8rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
     text-decoration: none;
-  }
-}
+    transition:
+      border-color 0.15s,
+      color 0.15s;
 
-.node-list__count {
-  font-size: 0.75rem;
-  padding: 0.15rem 0.45rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text-muted);
-  white-space: nowrap;
+    &:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+    }
+  }
+
+  &__desc {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    flex-basis: 100%;
+  }
 }

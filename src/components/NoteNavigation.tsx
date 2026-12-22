@@ -1,5 +1,16 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { NavLink } from "@/lib/nav";
+
+function hasVerticalScroll(): boolean {
+	if (typeof window === "undefined") return false;
+	return (
+		document.documentElement.scrollHeight > window.innerHeight + 1
+	);
+}
 
 export function NoteNavigation({
 	prev,
@@ -12,7 +23,30 @@ export function NoteNavigation({
 	order?: number;
 	variant?: "header" | "footer";
 }) {
+	const [show, setShow] = useState(true);
+
+	useEffect(() => {
+		if (variant !== "header") return;
+
+		const update = () => setShow(hasVerticalScroll());
+
+		update();
+		window.addEventListener("resize", update);
+
+		// следим за изменением контента (страница могла догрузить картинки и т.п.)
+		const ro = new ResizeObserver(update);
+		ro.observe(document.body);
+
+		return () => {
+			window.removeEventListener("resize", update);
+			ro.disconnect();
+		};
+	}, [variant]);
+
 	if (!prev && !next && order === undefined) return null;
+
+	// верхняя навигация скрывается, если скролла нет
+	if (variant === "header" && !show) return null;
 
 	return (
 		<nav
@@ -25,8 +59,10 @@ export function NoteNavigation({
 						href={`/${prev.target}`}
 						className="note-nav__link note-nav__link--prev"
 						title={prev.label}
+						aria-label={`Предыдущая: ${prev.label}`}
 					>
-						← Предыдущая
+						<ChevronLeft size={16} />
+						<span className="note-nav__text">Предыдущая</span>
 					</Link>
 				) : null}
 				{order !== undefined && (
@@ -42,8 +78,10 @@ export function NoteNavigation({
 						href={`/${next.target}`}
 						className="note-nav__link note-nav__link--next"
 						title={next.label}
+						aria-label={`Следующая: ${next.label}`}
 					>
-						Следующая →
+						<span className="note-nav__text">Следующая</span>
+						<ChevronRight size={16} />
 					</Link>
 				) : null}
 			</div>

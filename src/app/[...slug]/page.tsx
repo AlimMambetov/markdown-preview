@@ -82,6 +82,16 @@ export default async function CatchAllPage({
 				}
 			>
 				<Breadcrumbs items={crumbs} />
+
+				{node.cover && (
+					<picture className="note__cover">
+						{node.cover.mobile && (
+							<source media="(max-width: 640px)" srcSet={node.cover.mobile} />
+						)}
+						<img src={node.cover.desktop ?? node.cover.mobile} alt="" />
+					</picture>
+				)}
+
 				<h1 className="home__title">{node.title}</h1>
 
 				{node.description && (
@@ -136,6 +146,19 @@ export default async function CatchAllPage({
 				order={note.meta.order}
 				variant="header"
 			/>
+
+			{note.meta.cover && (
+				<picture className="note__cover">
+					{note.meta.cover.mobile && (
+						<source
+							media="(max-width: 640px)"
+							srcSet={note.meta.cover.mobile}
+						/>
+					)}
+					<img src={note.meta.cover.desktop ?? note.meta.cover.mobile} alt="" />
+				</picture>
+			)}
+
 			<h1 className="note__title">{note.meta.title}</h1>
 
 			{note.meta.description && (

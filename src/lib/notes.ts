@@ -2,11 +2,8 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { parseNavLink, type NavLink } from "./nav";
-import {
-	formatDateOnly,
-	formatDateTime,
-	formatTimeOnly,
-} from "./date";
+import { formatDateOnly, formatDateTime, formatTimeOnly } from "./date";
+import { resolveCover, type CoverSet } from "./cover";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -15,7 +12,7 @@ export type NoteMeta = {
 	title: string;
 	description?: string;
 	authors: string[];
-	cover?: string;
+	cover?: CoverSet;
 	tags: string[];
 	date?: string;
 	time?: string;
@@ -23,13 +20,12 @@ export type NoteMeta = {
 	order?: number;
 	pinned?: boolean;
 	color?: string;
-	wide?: boolean;
 	expires?: string;
 	password?: string;
+	locked?: boolean;
 	collection?: string;
 	prev?: NavLink;
 	next?: NavLink;
-	locked?: boolean;
 };
 
 export type Note = {
@@ -72,13 +68,15 @@ function parseNoteMeta(
 	data: Record<string, any>,
 	fullPath: string
 ): NoteMeta {
+	const password = typeof data.password === "string" ? data.password : undefined;
+
 	return {
 		slug,
 		title: data.title ?? path.basename(slug),
 		description:
 			typeof data.description === "string" ? data.description : undefined,
 		authors: parseAuthors(data.author),
-		cover: typeof data.cover === "string" ? data.cover : undefined,
+		cover: resolveCover(data.cover, slug, password),
 		tags: Array.isArray(data.tags) ? data.tags : [],
 		date: formatDateOnly(data.date),
 		time: formatTimeOnly(data.time),
@@ -86,14 +84,13 @@ function parseNoteMeta(
 		order: typeof data.order === "number" ? data.order : undefined,
 		pinned: data.pinned === true,
 		color: typeof data.color === "string" ? data.color : undefined,
-		wide: data.wide === true,
 		expires: formatDateOnly(data.expires),
-		password: typeof data.password === "string" ? data.password : undefined,
+		password,
+		locked: data.locked === true,
 		collection:
 			typeof data.collection === "string" ? data.collection : undefined,
 		prev: parseNavLink(data.prev),
 		next: parseNavLink(data.next),
-		locked: data.locked === true,
 	};
 }
 

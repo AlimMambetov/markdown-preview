@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { formatDateOnly, formatTimeOnly } from "./date";
+import { resolveCover, type CoverSet } from "./cover";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -28,7 +29,7 @@ export type FileNode = AccessFlags & {
 	order?: number;
 	pinned?: boolean;
 	color?: string;
-	wide?: boolean;
+	cover?: CoverSet;
 	collection?: string;
 };
 
@@ -43,7 +44,7 @@ export type DirNode = Omit<AccessFlags, "password" | "ownPassword"> & {
 	order?: number;
 	pinned?: boolean;
 	color?: string;
-	wide?: boolean;
+	cover?: CoverSet;
 	collection?: string;
 };
 
@@ -170,7 +171,7 @@ function walk(
 				order: typeof indexData.order === "number" ? indexData.order : undefined,
 				pinned: indexData.pinned === true,
 				color: typeof indexData.color === "string" ? indexData.color : undefined,
-				wide: indexData.wide === true,
+				cover: resolveCover(indexData.cover, rel),
 				collection:
 					typeof indexData.collection === "string"
 						? indexData.collection
@@ -202,7 +203,11 @@ function walk(
 				order: typeof data.order === "number" ? data.order : undefined,
 				pinned: data.pinned === true,
 				color: typeof data.color === "string" ? data.color : undefined,
-				wide: data.wide === true,
+				cover: resolveCover(
+					data.cover,
+					slug,
+					typeof data.password === "string" ? data.password : undefined
+				),
 				collection:
 					typeof data.collection === "string" ? data.collection : undefined,
 				...flags,
@@ -279,18 +284,13 @@ export function isVisibleInChildren(node: TreeNode): boolean {
 	return true;
 }
 
-
 export function filterVisibleTree(nodes: TreeNode[]): TreeNode[] {
 	const result: TreeNode[] = [];
 
 	for (const n of nodes) {
 		if (!isVisibleInList(n)) continue;
 		if (n.type === "dir") {
-			const children = n.children
-				.filter((c) => isVisibleInChildren(c))
-				.map((c) =>
-					c.type === "dir" ? { ...c, children: filterVisibleChildren(c.children) } : c
-				);
+			const children = filterVisibleChildren(n.children);
 			result.push({ ...n, children });
 		} else {
 			result.push(n);
@@ -302,6 +302,7 @@ export function filterVisibleTree(nodes: TreeNode[]): TreeNode[] {
 
 function filterVisibleChildren(nodes: TreeNode[]): TreeNode[] {
 	const result: TreeNode[] = [];
+
 	for (const n of nodes) {
 		if (!isVisibleInChildren(n)) continue;
 		if (n.type === "dir") {
@@ -310,5 +311,6 @@ function filterVisibleChildren(nodes: TreeNode[]): TreeNode[] {
 			result.push(n);
 		}
 	}
+
 	return result;
 }

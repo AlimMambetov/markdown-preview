@@ -14,6 +14,9 @@
   }
 
   &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     font-size: 0.9rem;
     color: var(--text-muted);
     text-decoration: none;
@@ -26,11 +29,10 @@
   }
 }
 
-// В выезжающем режиме кнопка ☰ фиксирована слева —
-// резервируем под неё место в шапке.
-@media (min-width: 641px) and (max-width: 1099px) {
+@media (min-width: 641px) and (max-width: 1180px) {
   html:not([data-sidebar-pinned]) .site-header {
     padding-left: 4rem;
+    padding-top: 1.3rem;
   }
 }
 
@@ -103,6 +105,9 @@
     &__icon {
       font-size: 1.1rem;
       line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     &__label {

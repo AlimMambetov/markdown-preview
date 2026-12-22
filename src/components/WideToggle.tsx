@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Maximize2, Minimize2 } from "lucide-react";
 import {
 	applyWideMode,
 	getStoredWideMode,
@@ -34,7 +35,15 @@ export function WideToggle() {
 			aria-pressed={wide}
 			title={wide ? "Обычная ширина" : "Широкий режим"}
 		>
-			<span aria-hidden="true">{mounted ? (wide ? "▣" : "▢") : "▢"}</span>
+			{mounted ? (
+				wide ? (
+					<Minimize2 size={16} />
+				) : (
+					<Maximize2 size={16} />
+				)
+			) : (
+				<Maximize2 size={16} />
+			)}
 		</button>
 	);
 }

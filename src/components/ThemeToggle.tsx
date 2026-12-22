@@ -1,17 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 import {
 	applyTheme,
 	getStoredTheme,
 	getSystemTheme,
 	type Theme,
 } from "@/lib/theme";
-
-const LABEL: Record<Theme, string> = {
-	light: "☀️",
-	dark: "🌙",
-};
 
 export function ThemeToggle() {
 	const [theme, setTheme] = useState<Theme>("light");
@@ -55,7 +51,15 @@ export function ThemeToggle() {
 			title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
 		>
 			<span className="theme-toggle__icon" aria-hidden="true">
-				{mounted ? LABEL[theme] : "☀️"}
+				{mounted ? (
+					theme === "dark" ? (
+						<Moon size={16} />
+					) : (
+						<Sun size={16} />
+					)
+				) : (
+					<Sun size={16} />
+				)}
 			</span>
 		</button>
 	);

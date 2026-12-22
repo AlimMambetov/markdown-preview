@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FileText, Folder } from "lucide-react";
 import { isVisibleInList, type TreeNode } from "@/lib/tree";
 
 export function NodeList({ nodes }: { nodes: TreeNode[] }) {
@@ -20,10 +21,24 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 							: undefined
 					}
 				>
+					{node.cover && (
+						<picture className="node-list__cover">
+							{node.cover.mobile && (
+								<source media="(max-width: 640px)" srcSet={node.cover.mobile} />
+							)}
+							<img
+								src={node.cover.desktop ?? node.cover.mobile}
+								alt=""
+								loading="lazy"
+							/>
+						</picture>
+					)}
+
 					{node.type === "dir" ? (
 						<>
 							<Link href={`/${node.slug}`} className="node-list__dir">
-								📁 {node.title}
+								<Folder size={16} />
+								{node.title}
 							</Link>
 							<span className="node-list__count">
 								{node.children.length} эл.
@@ -46,7 +61,8 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 					) : (
 						<>
 							<Link href={`/${node.slug}`} className="node-list__file">
-								📄 {node.title}
+								<FileText size={16} />
+								{node.title}
 							</Link>
 							{node.order !== undefined && (
 								<span className="node-list__order">№{node.order}</span>
