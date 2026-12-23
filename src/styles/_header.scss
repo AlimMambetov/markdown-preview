@@ -32,8 +32,6 @@
 
     &:hover {
       color: var(--accent);
-      background: var(--bg-soft);
-      border-color: var(--border);
       text-decoration: none;
     }
 
@@ -111,8 +109,6 @@
       &:hover {
         color: var(--accent);
         text-decoration: none;
-        background: var(--bg-soft);
-        border-color: var(--border);
       }
 
       &--theme {

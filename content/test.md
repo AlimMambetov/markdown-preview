@@ -3,6 +3,7 @@ title: Тестовая заметка
 tags: [test, demo]
 cover: ["https://drive.google.com/file/d/1ULadnsqb5PUquq5j2T02PEczoq4AT_Y7/view?usp=sharing", "https://media.istockphoto.com/id/475172888/ru/%D1%84%D0%BE%D1%82%D0%BE/%D0%BB%D0%B8%D1%81%D1%82-%D0%BF%D0%BE%D0%B2%D0%B5%D1%80%D1%85%D0%BD%D0%BE%D1%81%D1%82%D0%B8-macro-%D0%BC%D0%B5%D0%BB%D0%BA%D0%B8%D0%B9-dof.jpg?s=612x612&w=0&k=20&c=9HmH-o83Ep8na4py-l_FM3BNe0y0TCx73elsj-jaLo4="]
 description: "hello my name is alim"
+# backlinks: true
 ---
 
 # Тестовая заметка

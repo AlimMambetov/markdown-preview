@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import { formatDateOnly, formatTimeOnly } from "./date";
+import { formatDateOnly, formatDateTime, formatTimeOnly } from "./date";
 import { resolveCover, type CoverSet } from "./cover";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -25,12 +25,14 @@ export type FileNode = AccessFlags & {
 	tags: string[];
 	date?: string;
 	time?: string;
+	updated?: string;
 	expires?: string;
 	order?: number;
 	pinned?: boolean;
 	color?: string;
 	cover?: CoverSet;
 	collection?: string;
+	backlinks?: boolean;
 };
 
 export type DirNode = Omit<AccessFlags, "password" | "ownPassword"> & {
@@ -39,6 +41,11 @@ export type DirNode = Omit<AccessFlags, "password" | "ownPassword"> & {
 	slug: string;
 	title: string;
 	description?: string;
+	authors: string[];
+	tags: string[];
+	date?: string;
+	time?: string;
+	updated?: string;
 	children: TreeNode[];
 	hasIndex: boolean;
 	order?: number;
@@ -46,6 +53,7 @@ export type DirNode = Omit<AccessFlags, "password" | "ownPassword"> & {
 	color?: string;
 	cover?: CoverSet;
 	collection?: string;
+	backlinks?: boolean;
 };
 
 export type TreeNode = FileNode | DirNode;
@@ -110,6 +118,52 @@ function readFrontmatter(fullPath: string): Record<string, any> {
 	}
 }
 
+function parseAuthors(raw: unknown): string[] {
+	if (typeof raw === "string") {
+		const s = raw.trim();
+		if (!s) return [];
+		return s
+			.split(",")
+			.map((a) => a.trim())
+			.filter(Boolean);
+	}
+	if (Array.isArray(raw)) {
+		return raw.map((a) => String(a).trim()).filter(Boolean);
+	}
+	return [];
+}
+
+function parseTags(raw: unknown): string[] {
+	if (Array.isArray(raw)) {
+		return raw.map((t) => String(t).trim()).filter(Boolean);
+	}
+	if (typeof raw === "string") {
+		return raw
+			.split(",")
+			.map((t) => t.trim())
+			.filter(Boolean);
+	}
+	return [];
+}
+
+function parseUpdated(
+	data: Record<string, any>,
+	fullPath: string
+): string | undefined {
+	const raw = data.updated;
+	if (raw === undefined) return undefined;
+	if (raw === true) {
+		try {
+			const st = fs.statSync(fullPath);
+			return formatDateTime(st.mtime);
+		} catch {
+			return undefined;
+		}
+	}
+	if (raw === false) return undefined;
+	return formatDateTime(raw);
+}
+
 const DEFAULT_FLAGS: AccessFlags = {
 	visible: true,
 	locked: false,
@@ -131,12 +185,16 @@ function walk(
 
 		if (entry.isDirectory()) {
 			const indexPath = path.join(full, "index.md");
-			const indexData = fs.existsSync(indexPath)
-				? readFrontmatter(indexPath)
-				: {};
+			const hasIndexFile = fs.existsSync(indexPath);
+			const indexData = hasIndexFile ? readFrontmatter(indexPath) : {};
+
+			// publish: false в index.md → папка скрыта как visible: false
+			const publishHidden = indexData.publish === false;
+
+			const ownVisible = publishHidden ? false : indexData.visible;
 
 			const flags = inheritFlagsForDir(parentFlags, {
-				visible: indexData.visible,
+				visible: ownVisible,
 				locked: indexData.locked,
 				isUnderscore: entry.name.startsWith("_"),
 			});
@@ -166,6 +224,11 @@ function walk(
 					typeof indexData.description === "string"
 						? indexData.description
 						: undefined,
+				authors: parseAuthors(indexData.author),
+				tags: parseTags(indexData.tags),
+				date: formatDateOnly(indexData.date),
+				time: formatTimeOnly(indexData.time),
+				updated: hasIndexFile ? parseUpdated(indexData, indexPath) : undefined,
 				children,
 				hasIndex: !!indexFile,
 				order: typeof indexData.order === "number" ? indexData.order : undefined,
@@ -176,6 +239,7 @@ function walk(
 					typeof indexData.collection === "string"
 						? indexData.collection
 						: undefined,
+				backlinks: indexData.backlinks === true,
 				...flags,
 			});
 		} else if (entry.name.endsWith(".md")) {
@@ -196,9 +260,10 @@ function walk(
 				title: data.title ?? path.basename(slug),
 				description:
 					typeof data.description === "string" ? data.description : undefined,
-				tags: Array.isArray(data.tags) ? data.tags : [],
+				tags: parseTags(data.tags),
 				date: formatDateOnly(data.date),
 				time: formatTimeOnly(data.time),
+				updated: parseUpdated(data, full),
 				expires: formatDateOnly(data.expires),
 				order: typeof data.order === "number" ? data.order : undefined,
 				pinned: data.pinned === true,
@@ -210,6 +275,7 @@ function walk(
 				),
 				collection:
 					typeof data.collection === "string" ? data.collection : undefined,
+				backlinks: data.backlinks === true,
 				...flags,
 			});
 		}

@@ -8,11 +8,13 @@ import {
 import { checkAccess } from "@/lib/access";
 import { renderMarkdown } from "@/lib/markdown";
 import { buildCollectionNav, resolveNoteNav } from "@/lib/collectionNav";
+import { getBacklinks } from "@/lib/backlinks";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NodeList } from "@/components/NodeList";
 import { NoteNavigation } from "@/components/NoteNavigation";
+import { Backlinks } from "@/components/Backlinks";
 
 export async function generateStaticParams() {
 	const fileParams = getAllNotes().map((n) => ({
@@ -98,15 +100,44 @@ export default async function CatchAllPage({
 					<p className="note__description">{node.description}</p>
 				)}
 
-				{node.collection && (
-					<p className="note__meta">
-						<span>
-							Подборка:{" "}
-							<Link href={`/collections/${encodeURIComponent(node.collection)}`}>
-								{node.collection}
-							</Link>
-						</span>
-					</p>
+				{(node.authors.length > 0 ||
+					node.date ||
+					node.time ||
+					node.updated ||
+					node.collection) && (
+						<div className="note__meta">
+							{node.authors.length > 0 && (
+								<span>
+									{node.authors.length === 1 ? "Автор" : "Авторы"}:{" "}
+									{node.authors.join(", ")}
+								</span>
+							)}
+							{node.date && <span>Дата: {node.date}</span>}
+							{node.time && <span>Время: {node.time}</span>}
+							{node.updated && <span>Обновлено: {node.updated}</span>}
+							{node.collection && (
+								<span>
+									Подборка:{" "}
+									<Link
+										href={`/collections/${encodeURIComponent(node.collection)}`}
+									>
+										{node.collection}
+									</Link>
+								</span>
+							)}
+						</div>
+					)}
+
+				{node.tags.length > 0 && (
+					<ul className="note__tags">
+						{node.tags.map((tag) => (
+							<li key={tag}>
+								<Link href={`/tags/${encodeURIComponent(String(tag))}`}>
+									#{tag}
+								</Link>
+							</li>
+						))}
+					</ul>
 				)}
 
 				{indexFile && (
@@ -117,6 +148,10 @@ export default async function CatchAllPage({
 				)}
 
 				<NodeList nodes={otherChildren} />
+
+				{node.backlinks === true && (
+					<Backlinks backlinks={getBacklinks(node.slug)} />
+				)}
 			</main>
 		);
 	}
@@ -178,7 +213,9 @@ export default async function CatchAllPage({
 				{note.meta.collection && (
 					<span>
 						Подборка:{" "}
-						<Link href={`/collections/${encodeURIComponent(note.meta.collection)}`}>
+						<Link
+							href={`/collections/${encodeURIComponent(note.meta.collection)}`}
+						>
 							{note.meta.collection}
 						</Link>
 					</span>
@@ -189,7 +226,9 @@ export default async function CatchAllPage({
 				<ul className="note__tags">
 					{note.meta.tags.map((tag) => (
 						<li key={tag}>
-							<Link href={`/tags/${encodeURIComponent(String(tag))}`}>#{tag}</Link>
+							<Link href={`/tags/${encodeURIComponent(String(tag))}`}>
+								#{tag}
+							</Link>
 						</li>
 					))}
 				</ul>
@@ -199,6 +238,10 @@ export default async function CatchAllPage({
 				className="note__content"
 				dangerouslySetInnerHTML={{ __html: html }}
 			/>
+
+			{note.meta.backlinks === true && (
+				<Backlinks backlinks={getBacklinks(note.meta.slug)} />
+			)}
 
 			<NoteNavigation
 				prev={nav.prev}

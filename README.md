@@ -1,6 +1,6 @@
 # Markdown Preview (Obsidian Site)
 
-Next.js-сайт, который читает Markdown-заметки из vault Obsidian (`content/`) и отображает их как статический сайт: вложенные папки, wiki-links, медиа (изображения, видео, аудио, PDF), callouts, опции frontmatter, коллекции, теги, поиск, темы, сайдбар с деревом, широкий режим и систему доступа.
+Next.js-сайт, который читает Markdown-заметки из vault Obsidian (`content/`) и отображает их как статический сайт: вложенные папки, wiki-links, медиа (изображения, видео, аудио, PDF), callouts, опции frontmatter, коллекции, теги, поиск, обратные ссылки, темы, сайдбар с деревом, широкий режим и систему доступа.
 
 ## Стек
 
@@ -33,11 +33,11 @@ Next.js-сайт, который читает Markdown-заметки из vault
   - `not-found.tsx` — 404
   - `page.tsx` — главная (корневое дерево)
 - `src/components/`
-  - `Breadcrumbs.tsx`, `ImageLightbox.tsx`, `NodeList.tsx`, `NoteNavigation.tsx`, `PageTransition.tsx`, `SearchInput.tsx`, `Sidebar.tsx`, `SidebarTree.tsx`, `SiteHeader.tsx`, `TagFilter.tsx`, `ThemeScript.tsx`, `ThemeToggle.tsx`, `WideToggle.tsx`, `WideScript.tsx`
+  - `Backlinks.tsx`, `Breadcrumbs.tsx`, `ImageLightbox.tsx`, `NodeList.tsx`, `NoteNavigation.tsx`, `PageTransition.tsx`, `SearchInput.tsx`, `Sidebar.tsx`, `SidebarTree.tsx`, `SiteHeader.tsx`, `TagFilter.tsx`, `ThemeScript.tsx`, `ThemeToggle.tsx`, `WideToggle.tsx`, `WideScript.tsx`
 - `src/lib/`
-  - `access.ts`, `assets.ts`, `callouts.ts`, `collectionNav.ts`, `cover.ts`, `date.ts`, `markdown.ts`, `nav.ts`, `notes.ts`, `scrollLock.ts`, `search.ts`, `tags.ts`, `theme.ts`, `tree.ts`, `wideMode.ts`, `wikilinks.ts`
+  - `access.ts`, `assets.ts`, `backlinks.ts`, `callouts.ts`, `collectionNav.ts`, `cover.ts`, `date.ts`, `markdown.ts`, `nav.ts`, `notes.ts`, `scrollLock.ts`, `search.ts`, `tags.ts`, `theme.ts`, `tree.ts`, `wideMode.ts`, `wikilinks.ts`
 - `src/styles/`
-  - `_variables.scss`, `_base.scss`, `_header.scss`, `_breadcrumbs.scss`, `_node-list.scss`, `_note.scss`, `_wikilinks.scss`, `_not-found.scss`, `_lightbox.scss`, `_media.scss`, `_note-nav.scss`, `_sidebar.scss`, `_tags.scss`, `_search.scss`, `_callouts.scss`, `_transition.scss`
+  - `_variables.scss`, `_base.scss`, `_header.scss`, `_breadcrumbs.scss`, `_node-list.scss`, `_note.scss`, `_wikilinks.scss`, `_not-found.scss`, `_lightbox.scss`, `_media.scss`, `_note-nav.scss`, `_sidebar.scss`, `_tags.scss`, `_search.scss`, `_callouts.scss`, `_backlinks.scss`, `_transition.scss`
 - `public/` — статика
 - `next.config.ts`, `package.json`, `tsconfig.json`, `.gitattributes`
 
@@ -45,13 +45,13 @@ Next.js-сайт, который читает Markdown-заметки из vault
 
 ### Контент и роутинг
 - Чтение всех `.md` из `content/` (скрытые `.`-файлы/папки игнорируются).
-- Главная `/` — корневые папки и файлы; `/folder` — содержимое папки; `index.md` рендерится как описание папки (`title`, `tags`, `description`, `order`, `pinned`, `color`, `cover`, `collection`).
+- Главная `/` — корневые папки и файлы; `/folder` — содержимое папки; `index.md` рендерится как описание папки.
 - Вложенность любой глубины; `generateStaticParams` (SSG); хлебные крошки; плавная смена страниц (fade, `prefers-reduced-motion`).
 
 ### Markdown
 Пайплайн: md → preprocessExternalEmbeds → remark-parse → remarkAssets → remark-gfm → remarkWikiLinks → remarkCallouts → remark-rehype → rehype-raw → rehype-slug → rehype-autolink-headings → rehype-stringify → html.
 
-Поддерживается GFM (таблицы, чекбоксы, зачёркивание, сноски, автоссылки), заголовки с `id`, якорные ссылки, сырой HTML, callouts.
+GFM, заголовки с `id`, якорные ссылки, сырой HTML, callouts.
 
 ### Wiki-links
 - `[[test]]`, `[[folder/note2]]`, алиасы `[[...|alias]]`, якоря `[[test#Заголовок]]`.
@@ -83,33 +83,60 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - **≤ 640px**: открытие из нижнего бара («Меню»), панель на весь экран.
 - В шапке сайдбара: слева — тема и wide, по центру «Дерево», справа `✕`.
 - В дереве скрыты `visible: false`, `locked`, `password`, `_` (через `filterVisibleTree` на сервере).
-- Верхняя шапка: «Главная», «Подборки», «Теги», «Поиск» (иконки lucide), ширина синхронизирована с `.container` (820 / 1100 при `wide`), активный пункт — цвет `--accent` + фон `--bg-soft` + рамка `--border`.
-- Нижний мобильный бар: «Меню», «Главная», «Подборки», «Теги», «Поиск»; активный пункт — цвет + фон + рамка.
+- Верхняя шапка: «Главная», «Подборки», «Теги», «Поиск» (иконки lucide), ширина синхронизирована с `.container` (820 / 1100 при `wide`).
+- Активная ссылка в шапке и мобильном баре: цвет `--accent` + фон `--bg-soft` + рамка `--border`.
+- При наведении в шапке/мобильном баре — только цвет (без фона/рамки).
 - Кнопка темы — в шапке сайдбара.
 - В `_header.scss` медиа-правило 641–1180px (`padding-left: 4rem; padding-top: 1.3rem`) для выравнивания шапки при незакреплённом сайдбаре.
 
 ### Опции frontmatter
 
-| Поле | Где | Что делает |
-|---|---|---|
-| `title` | файл / `index.md` | Заголовок |
-| `description` | файл / `index.md` | Описание |
-| `author` | файл | Автор(ы): строка или массив |
-| `tags` | файл | Теги (массив или строка через запятую); кликабельны → `/tags/[tag]` |
-| `date` | файл | Дата `YYYY.MM.DD` |
-| `time` | файл | Время `HH:mm` |
-| `updated` | файл | `true` → `mtime` (`YYYY.MM.DD HH:mm`), `false`/нет — скрыто, строка — нормализуется |
-| `order` | файл / `index.md` | Сортировка + бейдж `№n` |
-| `pinned` | файл / `index.md` | Вверх списка |
-| `color` | файл / `index.md` | `--accent` на карточке/странице |
-| `cover` | файл / `index.md` | Строка или массив `[десктоп, мобилка]`; миниатюра в списке (84×48), баннер на странице (220px / 160px mobile) |
-| `visible` | файл / папка | `false` — скрыт в списках/дереве/поиске, URL доступен |
-| `locked` | файл / папка | `true` — 404 везде, наследуется, не в wiki-links/поиске/тегах |
-| `password` | файл | `?password=...`; пробрасывается в медиа; у папок игнорируется |
-| `expires` | файл | 404 после даты |
-| `collection` | файл / `index.md` | Подборка; авто-`prev`/`next` по `order` |
-| `prev` / `next` | файл | `slug` или `[[slug\|alias]]` |
-| `publish` | файл | `false` — исключает из `getAllNotes()` |
+#### Для файлов
+
+| Поле | Что делает |
+|---|---|
+| `title` | Заголовок |
+| `description` | Описание |
+| `author` | Автор(ы): строка или массив |
+| `tags` | Теги (массив или строка через запятую); кликабельны → `/tags/[tag]` |
+| `date` | Дата `YYYY.MM.DD` |
+| `time` | Время `HH:mm` |
+| `updated` | `true` → `mtime` (`YYYY.MM.DD HH:mm`), `false`/нет — скрыто, строка — нормализуется |
+| `order` | Сортировка + бейдж `№n` |
+| `pinned` | Вверх списка |
+| `color` | `--accent` на карточке/странице |
+| `cover` | Строка или массив `[десктоп, мобилка]`; миниатюра в списке (84×48), баннер на странице (220px / 160px mobile) |
+| `visible` | `false` — скрыт в списках/дереве/поиске, URL доступен |
+| `locked` | `true` — 404 везде, наследуется, не в wiki-links/поиске/тегах |
+| `password` | `?password=...`; пробрасывается в медиа; у папок игнорируется |
+| `expires` | 404 после даты |
+| `collection` | Подборка; авто-`prev`/`next` по `order` |
+| `prev` / `next` | `slug` или `[[slug\|alias]]` |
+| `backlinks` | `true` — показать блок «Обратные ссылки» (по умолчанию скрыт) |
+| `publish` | `false` — исключает из `getAllNotes()` |
+
+#### Для папок (`index.md`)
+
+| Поле | Что делает |
+|---|---|
+| `title` | Заголовок папки |
+| `description` | Описание папки |
+| `author` | Автор(ы) папки |
+| `tags` | Теги папки; кликабельны |
+| `date` | Дата `YYYY.MM.DD` |
+| `time` | Время `HH:mm` |
+| `updated` | `true` → `mtime` `index.md`, `false`/нет — скрыто, строка — нормализуется |
+| `order` | Сортировка папки среди соседей |
+| `pinned` | Вверх списка |
+| `color` | `--accent` на странице/карточке папки |
+| `cover` | Строка или массив `[десктоп, мобилка]` |
+| `visible` | `false` — скрыт в списках/дереве/поиске, URL доступен |
+| `locked` | `true` — 404 везде, наследуется на детей |
+| `collection` | Подборка (бейдж, ссылка) |
+| `backlinks` | `true` — показать блок «Обратные ссылки» (по умолчанию скрыт) |
+| `publish` | `false` → папка скрыта как `visible: false` (наследуется на детей) |
+
+**Не поддерживается для папок**: `password`, `prev`, `next`, `expires` (только для файлов).
 
 ### Широкий режим (wide)
 - Кнопка в шапке сайдбара (≥ 1100px), состояние в `localStorage` (`wide-mode`), `WideScript` без FOUC.
@@ -119,7 +146,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - `/collections`, `/collections/[name]`; бейдж кликабельный; авто-`prev`/`next` по `order` (ручные приоритетнее; `locked`/`password` исключены).
 
 ### Теги
-- `/tags` — облако тегов + фильтр (`TagFilter`, клиентский); `/tags/[tag]` — заметки по тегу; теги кликабельны в шапке заметки и списках.
+- `/tags` — облако тегов + фильтр (`TagFilter`, клиентский); `/tags/[tag]` — заметки по тегу; теги кликабельны в шапке заметки/папки и списках.
 
 ### Поиск
 - Иконка `Search` в шапке/нижнем баре → `/search`.
@@ -128,9 +155,15 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - Подсветка `<mark>`, сортировка по релевантности, минимум 2 символа.
 - Результаты: иконка, `title`, теги, `description`, сниппет (путь не выводится).
 
+### Обратные ссылки (backlinks)
+- Блок «Обратные ссылки» внизу страницы заметки/папки — список заметок, где есть `[[slug]]` (ведущие на текущую).
+- Показывается только при `backlinks: true` в frontmatter (по умолчанию скрыт).
+- `src/lib/backlinks.ts`: серверный индекс, парсит `[[...]]` (не `![[...]]`), исключает `locked`/`password`/`visible: false` (и как источники, и как цели), не считает само-ссылки.
+- Счётчик с `min-width` и `padding` (не прилипает к краям, растягивается для двузначных чисел).
+
 ### Система доступа
-- `visible: false`, `locked: true`, `password`, `_`-префикс, `expires`.
-- `isVisibleInList` / `isVisibleInChildren` / `filterVisibleTree`; `checkAccess` до рендера; `buildExistingSet()` исключает `locked`/`password` из wiki-links; `getAllTags`/`getNotesByTag`/`buildCollectionNav`/`searchNotes` исключают `locked`/`password` (и `visible: false` для поиска).
+- `visible: false`, `locked: true`, `password`, `_`-префикс, `expires`, `publish: false` (для папок → `visible: false`).
+- `isVisibleInList` / `isVisibleInChildren` / `filterVisibleTree`; `checkAccess` до рендера; `buildExistingSet()` исключает `locked`/`password` из wiki-links; `getAllTags`/`getNotesByTag`/`buildCollectionNav`/`searchNotes`/`getBacklinks` исключают `locked`/`password` (и `visible: false` для поиска/бэклинков).
 
 ### Темы
 - Светлая/тёмная (`:root[data-theme]`), первый вход — по системной, `localStorage`.
@@ -142,7 +175,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - `NoteNavigation` адаптивен: верхняя скрывается при отсутствии скролла; на мобилке — только иконки-стрелки, кнопки шире.
 - Активная навигация: цвет + фон + рамка (без `font-weight`, чтобы не дёргалась).
 - `user-select: none` на UI-хроме (шапка, сайдбар, дерево, хлебные крошки, бейджи, теги, callout-заголовки, кнопки); `user-select: text` на `.note__content` и полях ввода.
-- `-webkit-tap-highlight-color: transparent` (нет синей подсветки при тапе на мобилке).
+- В `_base.scss`: `img, video, audio { user-select: none; }`; `-webkit-tap-highlight-color: transparent` (нет синей подсветки при тапе на мобилке).
 - Стили разбиты на партиалы в `src/styles/`.
 
 ### Git LFS
@@ -151,7 +184,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - Все, кто клонирует репозиторий, должны иметь установленный `git-lfs`.
 
 ## Что пока НЕ реализовано
-- Backlinks (обратные ссылки), граф связей, подсветка кода.
+- Граф связей, подсветка кода.
 - `password`-доступ для SSG (при `next build` страницы с `password` требуют динамики).
 - Проверка `password` для медиа — только у папок-предков.
 - `layout` (типы раскладки book/slides/note).
@@ -177,4 +210,5 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `NoteNavigation` — клиентский (`ResizeObserver`).
 - В `_header.scss` правило 641–1180px синхронизировано с `PINNED_MIN_WIDTH`.
 - `searchNotes` использует `notes.ts` (`fs`) — серверный; `SearchInput`/`TagFilter` — клиентские.
-- `callouts.ts` использует `lucide-static` (SVG-строки) — серверный; цвета через CSS-переменные, адаптированы для тёмной темы.
+- `callouts.ts` использует `lucide-static` (SVG-строки) — серверный.
+- `backlinks.ts` использует `getAllNotes()` + `fs` — серверный.

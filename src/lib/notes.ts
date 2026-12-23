@@ -23,10 +23,11 @@ export type NoteMeta = {
 	expires?: string;
 	password?: string;
 	locked?: boolean;
+	visible?: boolean;
 	collection?: string;
+	backlinks?: boolean;
 	prev?: NavLink;
 	next?: NavLink;
-	visible?: boolean;
 };
 
 export type Note = {
@@ -64,6 +65,19 @@ function parseAuthors(raw: unknown): string[] {
 	return [];
 }
 
+function parseTags(raw: unknown): string[] {
+	if (Array.isArray(raw)) {
+		return raw.map((t) => String(t).trim()).filter(Boolean);
+	}
+	if (typeof raw === "string") {
+		return raw
+			.split(",")
+			.map((t) => t.trim())
+			.filter(Boolean);
+	}
+	return [];
+}
+
 function parseNoteMeta(
 	slug: string,
 	data: Record<string, any>,
@@ -78,7 +92,7 @@ function parseNoteMeta(
 			typeof data.description === "string" ? data.description : undefined,
 		authors: parseAuthors(data.author),
 		cover: resolveCover(data.cover, slug, password),
-		tags: Array.isArray(data.tags) ? data.tags : [],
+		tags: parseTags(data.tags),
 		date: formatDateOnly(data.date),
 		time: formatTimeOnly(data.time),
 		updated: parseUpdated(data, fullPath),
@@ -88,11 +102,12 @@ function parseNoteMeta(
 		expires: formatDateOnly(data.expires),
 		password,
 		locked: data.locked === true,
+		visible: data.visible !== false,
 		collection:
 			typeof data.collection === "string" ? data.collection : undefined,
+		backlinks: data.backlinks === true,
 		prev: parseNavLink(data.prev),
 		next: parseNavLink(data.next),
-		visible: data.visible !== false,
 	};
 }
 
