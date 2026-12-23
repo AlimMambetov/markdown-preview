@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { FileText } from "lucide-react";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SearchInput } from "@/components/SearchInput";
 import { searchNotes } from "@/lib/search";
 
@@ -41,12 +40,6 @@ export default async function SearchPage({
 
 	return (
 		<main className="container">
-			<Breadcrumbs
-				items={[
-					{ label: "Главная", href: "/" },
-					{ label: "Поиск", href: "/search" },
-				]}
-			/>
 			<h1 className="home__title">Поиск</h1>
 
 			<SearchInput initial={query} />

@@ -1,0 +1,279 @@
+// ============================================================
+// Действия с заметкой
+// ============================================================
+
+.note__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.note-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+
+  &--desktop {
+    @media (max-width: 640px) {
+      display: none;
+    }
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      background 0.15s,
+      border-color 0.15s;
+
+    &:hover {
+      color: var(--accent);
+      background: var(--bg-soft);
+      border-color: var(--border);
+    }
+  }
+
+  &__more {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-soft);
+    color: var(--text-muted);
+    cursor: pointer;
+
+    @media (max-width: 640px) {
+      display: inline-flex;
+    }
+  }
+
+  &__sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  &__sheet {
+    width: 100%;
+    max-width: 480px;
+    background: var(--bg);
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    padding: 0.75rem 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.2);
+    animation: sheet-up 0.2s ease both;
+  }
+
+  &__sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0.5rem 0.75rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  &__sheet-close {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0.3rem;
+    border-radius: 6px;
+    display: inline-flex;
+
+    &:hover {
+      color: var(--accent);
+      background: var(--bg-soft);
+    }
+  }
+
+  &__sheet-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover {
+      background: var(--bg-soft);
+      color: var(--accent);
+    }
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+// ============================================================
+// Кнопка «Наверх»
+// ============================================================
+
+.scroll-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 120;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  @media (max-width: 640px) {
+    bottom: 5rem; // над мобильным баром
+  }
+}
+
+// ============================================================
+// Тост
+// ============================================================
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  z-index: 400;
+  padding: 0.55rem 1rem;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.9rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  animation: toast-in 0.2s ease both;
+
+  @media (max-width: 640px) {
+    bottom: 5rem;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+// ============================================================
+// Печать: скрываем UI, показываем только контент
+// ============================================================
+
+@media print {
+  .site-header,
+  .mobile-nav,
+  .sidebar,
+  .sidebar-toggle,
+  .breadcrumbs,
+  .note-nav,
+  .note-actions,
+  .scroll-top,
+  .toast,
+  .backlinks,
+  .note__cover,
+  .note__meta,
+  .note__tags,
+  .note__description {
+    display: none !important;
+  }
+
+  html,
+  body {
+    overflow: visible !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .layout-shell {
+    margin-left: 0 !important;
+  }
+
+  .note__content {
+    font-size: 12pt;
+
+    a {
+      color: #000;
+      text-decoration: underline;
+    }
+
+    pre,
+    blockquote,
+    table {
+      break-inside: avoid;
+    }
+  }
+}

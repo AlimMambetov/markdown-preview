@@ -15,6 +15,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NodeList } from "@/components/NodeList";
 import { NoteNavigation } from "@/components/NoteNavigation";
 import { Backlinks } from "@/components/Backlinks";
+import { NoteActions } from "@/components/NoteActions";
+import { ScrollToTop } from "@/components/ScrollToTop";
 
 export async function generateStaticParams() {
 	const fileParams = getAllNotes().map((n) => ({
@@ -94,7 +96,10 @@ export default async function CatchAllPage({
 					</picture>
 				)}
 
-				<h1 className="home__title">{node.title}</h1>
+				<div className="note__head">
+					<h1 className="home__title">{node.title}</h1>
+					<NoteActions slug={node.slug} title={node.title} />
+				</div>
 
 				{node.description && (
 					<p className="note__description">{node.description}</p>
@@ -152,6 +157,8 @@ export default async function CatchAllPage({
 				{node.backlinks === true && (
 					<Backlinks backlinks={getBacklinks(node.slug)} />
 				)}
+
+				<ScrollToTop />
 			</main>
 		);
 	}
@@ -194,7 +201,10 @@ export default async function CatchAllPage({
 				</picture>
 			)}
 
-			<h1 className="note__title">{note.meta.title}</h1>
+			<div className="note__head">
+				<h1 className="note__title">{note.meta.title}</h1>
+				<NoteActions slug={note.meta.slug} title={note.meta.title} />
+			</div>
 
 			{note.meta.description && (
 				<p className="note__description">{note.meta.description}</p>
@@ -249,6 +259,8 @@ export default async function CatchAllPage({
 				order={note.meta.order}
 				variant="footer"
 			/>
+
+			<ScrollToTop />
 		</article>
 	);
 }

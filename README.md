@@ -1,6 +1,6 @@
 # Markdown Preview (Obsidian Site)
 
-Next.js-сайт, который читает Markdown-заметки из vault Obsidian (`content/`) и отображает их как статический сайт: вложенные папки, wiki-links, медиа (изображения, видео, аудио, PDF), callouts, опции frontmatter, коллекции, теги, поиск, обратные ссылки, темы, сайдбар с деревом, широкий режим и систему доступа.
+Next.js-сайт, который читает Markdown-заметки из vault Obsidian (`content/`) и отображает их как статический сайт: вложенные папки, wiki-links, медиа (изображения, видео, аудио, PDF), callouts, подсветка кода, опции frontmatter, коллекции, теги, поиск, обратные ссылки, действия с заметкой, темы, сайдбар с деревом, широкий режим и систему доступа.
 
 ## Стек
 
@@ -11,6 +11,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - unified / remark / rehype — парсинг Markdown → HTML
 - gray-matter — frontmatter (YAML)
 - rehype-raw — пропуск сырого HTML (video/audio/iframe/callouts)
+- rehype-highlight — подсветка кода (highlight.js классы `.hljs-*`)
 - lucide-react / lucide-static — SVG-иконки
 - sass — компиляция SCSS
 - Git LFS — медиа в `content/`
@@ -29,15 +30,15 @@ Next.js-сайт, который читает Markdown-заметки из vault
   - `tags/page.tsx`, `tags/[tag]/page.tsx` — теги
   - `search/page.tsx` — поиск
   - `globals.scss` — точка входа стилей (@use партиалов)
-  - `layout.tsx` — ThemeScript + WideScript + Sidebar + SiteHeader + PageTransition + ImageLightbox
+  - `layout.tsx` — ThemeScript + WideScript + Sidebar + SiteHeader + PageTransition + ImageLightbox + CodeCopy
   - `not-found.tsx` — 404
   - `page.tsx` — главная (корневое дерево)
 - `src/components/`
-  - `Backlinks.tsx`, `Breadcrumbs.tsx`, `ImageLightbox.tsx`, `NodeList.tsx`, `NoteNavigation.tsx`, `PageTransition.tsx`, `SearchInput.tsx`, `Sidebar.tsx`, `SidebarTree.tsx`, `SiteHeader.tsx`, `TagFilter.tsx`, `ThemeScript.tsx`, `ThemeToggle.tsx`, `WideToggle.tsx`, `WideScript.tsx`
+  - `Backlinks.tsx`, `Breadcrumbs.tsx`, `CodeCopy.tsx`, `ImageLightbox.tsx`, `NodeList.tsx`, `NoteActions.tsx`, `NoteNavigation.tsx`, `PageTransition.tsx`, `ScrollToTop.tsx`, `SearchInput.tsx`, `Sidebar.tsx`, `SidebarTree.tsx`, `SiteHeader.tsx`, `TagFilter.tsx`, `ThemeScript.tsx`, `ThemeToggle.tsx`, `WideToggle.tsx`, `WideScript.tsx`
 - `src/lib/`
   - `access.ts`, `assets.ts`, `backlinks.ts`, `callouts.ts`, `collectionNav.ts`, `cover.ts`, `date.ts`, `markdown.ts`, `nav.ts`, `notes.ts`, `scrollLock.ts`, `search.ts`, `tags.ts`, `theme.ts`, `tree.ts`, `wideMode.ts`, `wikilinks.ts`
 - `src/styles/`
-  - `_variables.scss`, `_base.scss`, `_header.scss`, `_breadcrumbs.scss`, `_node-list.scss`, `_note.scss`, `_wikilinks.scss`, `_not-found.scss`, `_lightbox.scss`, `_media.scss`, `_note-nav.scss`, `_sidebar.scss`, `_tags.scss`, `_search.scss`, `_callouts.scss`, `_backlinks.scss`, `_transition.scss`
+  - `_variables.scss`, `_base.scss`, `_header.scss`, `_breadcrumbs.scss`, `_node-list.scss`, `_note.scss`, `_wikilinks.scss`, `_not-found.scss`, `_lightbox.scss`, `_media.scss`, `_note-nav.scss`, `_sidebar.scss`, `_tags.scss`, `_search.scss`, `_callouts.scss`, `_backlinks.scss`, `_actions.scss`, `_code.scss`, `_transition.scss`
 - `public/` — статика
 - `next.config.ts`, `package.json`, `tsconfig.json`, `.gitattributes`
 
@@ -46,12 +47,17 @@ Next.js-сайт, который читает Markdown-заметки из vault
 ### Контент и роутинг
 - Чтение всех `.md` из `content/` (скрытые `.`-файлы/папки игнорируются).
 - Главная `/` — корневые папки и файлы; `/folder` — содержимое папки; `index.md` рендерится как описание папки.
-- Вложенность любой глубины; `generateStaticParams` (SSG); хлебные крошки; плавная смена страниц (fade, `prefers-reduced-motion`).
+- Вложенность любой глубины; `generateStaticParams` (SSG); хлебные крошки (только на страницах заметок/папок); плавная смена страниц (fade, `prefers-reduced-motion`).
 
 ### Markdown
-Пайплайн: md → preprocessExternalEmbeds → remark-parse → remarkAssets → remark-gfm → remarkWikiLinks → remarkCallouts → remark-rehype → rehype-raw → rehype-slug → rehype-autolink-headings → rehype-stringify → html.
+Пайплайн: md → preprocessExternalEmbeds → remark-parse → remarkAssets → remark-gfm → remarkWikiLinks → remarkCallouts → remark-rehype → rehype-raw → rehype-highlight → rehype-slug → rehype-autolink-headings → rehype-stringify → html.
 
-GFM, заголовки с `id`, якорные ссылки, сырой HTML, callouts.
+GFM, заголовки с `id`, якорные ссылки, сырой HTML, callouts, подсветка кода.
+
+### Подсветка кода
+- `rehype-highlight` (`detect: false`, `ignoreMissing: true`) — подсветка по явно указанному языку в ` ```lang `.
+- Классы `.hljs-*` стилизуются через CSS-переменные (`--code-text`, `--code-comment`, `--code-keyword`, `--code-string`, `--code-number`, `--code-title`, `--code-attr`, `--code-meta`) в `_code.scss`, адаптированы для светлой/тёмной темы.
+- Кнопка «Скопировать» у каждого блока кода (`CodeCopy`, клиентский): появляется при ховере на десктопе, всегда на мобилке; клик копирует код, иконка меняется на галочку на 1.5с; скрывается в печати.
 
 ### Wiki-links
 - `[[test]]`, `[[folder/note2]]`, алиасы `[[...|alias]]`, якоря `[[test#Заголовок]]`.
@@ -89,6 +95,13 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Кнопка темы — в шапке сайдбара.
 - В `_header.scss` медиа-правило 641–1180px (`padding-left: 4rem; padding-top: 1.3rem`) для выравнивания шапки при незакреплённом сайдбаре.
 
+### Действия с заметкой
+- Панель иконок в шапке заметки (desktop) / кнопка «…» → bottom sheet (mobile).
+- Действия: **Поделиться** (`navigator.share` или копирование ссылки), **Копировать ссылку** (`navigator.clipboard` + тост), **Скачать PDF** (`window.print()` — в диалоге выбрать «Сохранить как PDF»).
+- Тост (fixed, авто-скрытие 2с).
+- Плавающая кнопка **«Наверх»** (`ScrollToTop`, появляется при `scrollY > 300`, плавный скролл; на мобилке — над нижним баром).
+- `@media print` скрывает шапку/сайдбар/бар/навигацию/backlinks/действия/обложку/meta/теги/описание, показывает только контент.
+
 ### Опции frontmatter
 
 #### Для файлов
@@ -113,7 +126,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 | `collection` | Подборка; авто-`prev`/`next` по `order` |
 | `prev` / `next` | `slug` или `[[slug\|alias]]` |
 | `backlinks` | `true` — показать блок «Обратные ссылки» (по умолчанию скрыт) |
-| `publish` | `false` — исключает из `getAllNotes()` |
+| `publish` | `false` — исключает из `getAllNotes()` (списки, поиск, теги, коллекции, backlinks, SSG); по прямому URL доступен |
 
 #### Для папок (`index.md`)
 
@@ -144,9 +157,11 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 
 ### Коллекции
 - `/collections`, `/collections/[name]`; бейдж кликабельный; авто-`prev`/`next` по `order` (ручные приоритетнее; `locked`/`password` исключены).
+- Хлебных крошек на страницах коллекций нет; `locked`/`password` исключены из списков и подсчёта.
 
 ### Теги
 - `/tags` — облако тегов + фильтр (`TagFilter`, клиентский); `/tags/[tag]` — заметки по тегу; теги кликабельны в шапке заметки/папки и списках.
+- Хлебных крошек на страницах тегов нет.
 
 ### Поиск
 - Иконка `Search` в шапке/нижнем баре → `/search`.
@@ -154,12 +169,13 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Исключаются `locked`, `password`, `visible: false`.
 - Подсветка `<mark>`, сортировка по релевантности, минимум 2 символа.
 - Результаты: иконка, `title`, теги, `description`, сниппет (путь не выводится).
+- Хлебных крошек на странице поиска нет.
 
 ### Обратные ссылки (backlinks)
-- Блок «Обратные ссылки» внизу страницы заметки/папки — список заметок, где есть `[[slug]]` (ведущие на текущую).
+- Блок «Обратные ссылки» внизу страницы заметки/папки — список заметок, где есть `[[slug]]`.
 - Показывается только при `backlinks: true` в frontmatter (по умолчанию скрыт).
-- `src/lib/backlinks.ts`: серверный индекс, парсит `[[...]]` (не `![[...]]`), исключает `locked`/`password`/`visible: false` (и как источники, и как цели), не считает само-ссылки.
-- Счётчик с `min-width` и `padding` (не прилипает к краям, растягивается для двузначных чисел).
+- `src/lib/backlinks.ts`: серверный индекс, парсит `[[...]]` (не `![[...]]`), исключает `locked`/`password`/`visible: false`, не считает само-ссылки.
+- Счётчик с `min-width` и `padding`.
 
 ### Система доступа
 - `visible: false`, `locked: true`, `password`, `_`-префикс, `expires`, `publish: false` (для папок → `visible: false`).
@@ -174,8 +190,8 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - SVG-иконки `lucide-react` (именованные импорты), выравнивание `inline-flex` + `gap`.
 - `NoteNavigation` адаптивен: верхняя скрывается при отсутствии скролла; на мобилке — только иконки-стрелки, кнопки шире.
 - Активная навигация: цвет + фон + рамка (без `font-weight`, чтобы не дёргалась).
-- `user-select: none` на UI-хроме (шапка, сайдбар, дерево, хлебные крошки, бейджи, теги, callout-заголовки, кнопки); `user-select: text` на `.note__content` и полях ввода.
-- В `_base.scss`: `img, video, audio { user-select: none; }`; `-webkit-tap-highlight-color: transparent` (нет синей подсветки при тапе на мобилке).
+- `user-select: none` на UI-хроме; `user-select: text` на `.note__content` и полях ввода.
+- В `_base.scss`: `img, video, audio { user-select: none; }`; `-webkit-tap-highlight-color: transparent`.
 - Стили разбиты на партиалы в `src/styles/`.
 
 ### Git LFS
@@ -184,10 +200,12 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Все, кто клонирует репозиторий, должны иметь установленный `git-lfs`.
 
 ## Что пока НЕ реализовано
-- Граф связей, подсветка кода.
+- Граф связей.
 - `password`-доступ для SSG (при `next build` страницы с `password` требуют динамики).
 - Проверка `password` для медиа — только у папок-предков.
 - `layout` (типы раскладки book/slides/note).
+- Прогресс чтения, TOC, фокус-режим, избранное, размер шрифта (обсуждались, не делали).
+- Кэширование `getTree`/индексов, исключение `locked`/`password`/`expires` из `generateStaticParams`, `updated: git`, исключение `visible: false` из тегов.
 
 ## Запуск
 - `npm install`
@@ -196,7 +214,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - `npm run start`
 
 ## Зависимости
-dependencies: next, react, react-dom, gray-matter, unified, remark-parse, remark-gfm, remark-rehype, rehype-raw, rehype-slug, rehype-autolink-headings, rehype-stringify, unist-util-visit, lucide-react, lucide-static.
+dependencies: next, react, react-dom, gray-matter, unified, remark-parse, remark-gfm, remark-rehype, rehype-raw, rehype-highlight, rehype-slug, rehype-autolink-headings, rehype-stringify, unist-util-visit, lucide-react, lucide-static.
 devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 
 ## Известные особенности
@@ -212,3 +230,5 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `searchNotes` использует `notes.ts` (`fs`) — серверный; `SearchInput`/`TagFilter` — клиентские.
 - `callouts.ts` использует `lucide-static` (SVG-строки) — серверный.
 - `backlinks.ts` использует `getAllNotes()` + `fs` — серверный.
+- `CodeCopy` — клиентский, добавляет кнопки в `pre > code` после рендера (через `useEffect`).
+- `NoteActions` — клиентский; «Скачать PDF» вызывает `window.print()`.

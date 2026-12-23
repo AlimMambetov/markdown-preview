@@ -7,6 +7,14 @@
   --border: #e1e4e8;
   --accent: #0969da;
   --code-bg: #f6f8fa;
+  --code-text: #1a1a1a;
+  --code-comment: #6a737d;
+  --code-keyword: #cf222e;
+  --code-string: #0a3069;
+  --code-number: #0550ae;
+  --code-title: #8250df;
+  --code-attr: #953800;
+  --code-meta: #6e7781;
 }
 
 :root[data-theme="dark"] {
@@ -17,4 +25,12 @@
   --border: #30363d;
   --accent: #58a6ff;
   --code-bg: #161b22;
+  --code-text: #e6edf3;
+  --code-comment: #8b949e;
+  --code-keyword: #ff7b72;
+  --code-string: #a5d6ff;
+  --code-number: #79c0ff;
+  --code-title: #d2a8ff;
+  --code-attr: #ffa657;
+  --code-meta: #8b949e;
 }

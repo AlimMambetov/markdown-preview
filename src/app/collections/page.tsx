@@ -1,12 +1,11 @@
 import { getAllNotes } from "@/lib/notes";
 import Link from "next/link";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export default function CollectionsPage() {
 	const notes = getAllNotes();
 	const map = new Map<string, number>();
 	for (const n of notes) {
-		if (n.collection) {
+		if (n.collection && !n.locked && !n.password) {
 			map.set(n.collection, (map.get(n.collection) ?? 0) + 1);
 		}
 	}
@@ -17,12 +16,6 @@ export default function CollectionsPage() {
 
 	return (
 		<main className="container">
-			<Breadcrumbs
-				items={[
-					{ label: "Главная", href: "/" },
-					{ label: "Подборки", href: "/collections" },
-				]}
-			/>
 			<h1 className="home__title">Подборки</h1>
 
 			{collections.length === 0 ? (

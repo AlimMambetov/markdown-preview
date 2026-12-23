@@ -1,4 +1,3 @@
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TagFilter } from "@/components/TagFilter";
 import { getAllTags } from "@/lib/tags";
 
@@ -7,12 +6,6 @@ export default function TagsPage() {
 
 	return (
 		<main className="container">
-			<Breadcrumbs
-				items={[
-					{ label: "Главная", href: "/" },
-					{ label: "Теги", href: "/tags" },
-				]}
-			/>
 			<h1 className="home__title">Теги</h1>
 
 			{tags.length === 0 ? (

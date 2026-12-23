@@ -4,14 +4,14 @@ import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import rehypeRaw from "rehype-raw";
+import rehypeHighlight from "rehype-highlight";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeStringify from "rehype-stringify";
 import { remarkWikiLinks } from "./wikilinks";
 import { remarkAssets, buildAssetIndex } from "./assets";
-import { getTree } from "./tree";
 import { remarkCallouts } from "./callouts";
-
+import { getTree } from "./tree";
 
 function buildExistingSet(): Set<string> {
 	const existing = new Set<string>();
@@ -115,6 +115,7 @@ export async function renderMarkdown(
 		.use(remarkCallouts)
 		.use(remarkRehype, { allowDangerousHtml: true })
 		.use(rehypeRaw)
+		.use(rehypeHighlight, { detect: false, ignoreMissing: true })
 		.use(rehypeSlug)
 		.use(rehypeAutolinkHeadings, {
 			behavior: "append",

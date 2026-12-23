@@ -6,8 +6,20 @@ description: "hello my name is alim"
 # backlinks: true
 ---
 
-# Тестовая заметка
+```ts
+const x: number = 42;
+function hello(name: string) {
+  console.log(`Hello, ${name}`);
+}
+```
 
+```bash
+npm run dev
+```
+
+```json
+{ "name": "test", "version": "1.0.0" }
+```
 
 
 

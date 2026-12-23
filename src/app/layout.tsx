@@ -6,6 +6,7 @@ import { WideScript } from "@/components/WideScript";
 import { ImageLightbox } from "@/components/ImageLightbox";
 import { Sidebar } from "@/components/Sidebar";
 import { PageTransition } from "@/components/PageTransition";
+import { CodeCopy } from "@/components/CodeCopy";
 import { getTree, filterVisibleTree } from "@/lib/tree";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({
           </div>
         </div>
         <ImageLightbox />
+        <CodeCopy />
       </body>
     </html>
   );

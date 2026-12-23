@@ -1,0 +1,134 @@
+// ============================================================
+// Подсветка кода (rehype-highlight / highlight.js классы)
+// ============================================================
+
+.note__content {
+  pre code.hljs {
+    display: block;
+    overflow-x: auto;
+    padding: 0;
+  }
+
+  .hljs {
+    color: var(--code-text);
+    background: transparent;
+  }
+
+  .hljs-comment,
+  .hljs-quote {
+    color: var(--code-comment);
+    font-style: italic;
+  }
+
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-literal,
+  .hljs-section,
+  .hljs-doctag,
+  .hljs-type,
+  .hljs-name,
+  .hljs-strong {
+    color: var(--code-keyword);
+  }
+
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-addition,
+  .hljs-attribute,
+  .hljs-meta .hljs-string {
+    color: var(--code-string);
+  }
+
+  .hljs-number,
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-variable,
+  .hljs-template-variable,
+  .hljs-link {
+    color: var(--code-number);
+  }
+
+  .hljs-title,
+  .hljs-title.function_,
+  .hljs-title.class_,
+  .hljs-built_in {
+    color: var(--code-title);
+  }
+
+  .hljs-attr,
+  .hljs-property,
+  .hljs-params {
+    color: var(--code-attr);
+  }
+
+  .hljs-meta,
+  .hljs-tag {
+    color: var(--code-meta);
+  }
+
+  .hljs-emphasis {
+    font-style: italic;
+  }
+
+  .hljs-strong {
+    font-weight: 700;
+  }
+}
+
+// ============================================================
+// Кнопка «Скопировать» у блоков кода
+// ============================================================
+
+.note__content pre {
+  position: relative;
+}
+
+.code-copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  &--copied {
+    color: #1a7f37;
+    border-color: #1a7f37;
+  }
+
+  svg {
+    display: block;
+  }
+
+  @media (max-width: 640px) {
+    opacity: 1; // на тач-устройствах всегда видна
+  }
+}
+
+.note__content pre:hover .code-copy {
+  opacity: 1;
+}
+
+.note__content pre:focus-within .code-copy {
+  opacity: 1;
+}

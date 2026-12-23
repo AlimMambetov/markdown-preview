@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getAllTags, getNotesByTag } from "@/lib/tags";
 
 export async function generateStaticParams() {
@@ -20,13 +19,6 @@ export default async function TagPage({
 
 	return (
 		<main className="container">
-			<Breadcrumbs
-				items={[
-					{ label: "Главная", href: "/" },
-					{ label: "Теги", href: "/tags" },
-					{ label: `#${tag}`, href: `/tags/${encodeURIComponent(tag)}` },
-				]}
-			/>
 			<h1 className="home__title">#{tag}</h1>
 
 			<ul className="node-list">
