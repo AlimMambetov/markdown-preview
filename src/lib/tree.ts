@@ -3,6 +3,7 @@ import path from "path";
 import matter from "gray-matter";
 import { formatDateOnly, formatDateTime, formatTimeOnly } from "./date";
 import { resolveCover, type CoverSet } from "./cover";
+import { memoize } from "./cache";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -282,10 +283,10 @@ function walk(
 	return result;
 }
 
-export function getTree(): TreeNode[] {
+export const getTree = memoize<TreeNode[]>(() => {
 	if (!fs.existsSync(CONTENT_DIR)) return [];
 	return walk(CONTENT_DIR, "", DEFAULT_FLAGS);
-}
+});
 
 export function findNode(slug: string): TreeNode | null {
 	if (!slug) return null;

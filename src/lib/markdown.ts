@@ -53,6 +53,11 @@ function extractDriveId(url: string): string | null {
 	return m ? m[1] : null;
 }
 
+function driveVideoHtml(id: string): string {
+	const driveUrl = `https://drive.google.com/file/d/${id}/view`;
+	return `<div class="embed-drive-wrap"><video class="embed-drive-video" controls preload="metadata" src="/api/stream/${id}"></video><a class="embed-drive-open" href="${driveUrl}" target="_blank" rel="noopener noreferrer">Открыть в Google Drive</a></div>`;
+}
+
 function preprocessExternalEmbeds(md: string): string {
 	return md.replace(/!\[\[(https?:\/\/[^\]]+)\]\]/g, (_, rawUrl: string) => {
 		const url = rawUrl.trim();
@@ -63,8 +68,9 @@ function preprocessExternalEmbeds(md: string): string {
 
 		const driveId = extractDriveId(url);
 
+		// Google Drive без расширения — видео через прокси /api/stream/ID
 		if (driveId && !ext) {
-			return `<iframe src="https://drive.google.com/file/d/${driveId}/preview?embedded=true" allowfullscreen referrerpolicy="no-referrer" style="width:100%;aspect-ratio:16/9;border:0;border-radius:6px;"></iframe>`;
+			return driveVideoHtml(driveId);
 		}
 
 		const kind = kindByExt(ext);

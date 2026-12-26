@@ -20,16 +20,30 @@ import { ScrollToTop } from "@/components/ScrollToTop";
 import { PasswordGate } from "@/components/PasswordGate";
 
 export async function generateStaticParams() {
-	const fileParams = getAllNotes().map((n) => ({
-		slug: n.slug.split("/"),
-	}));
+	const now = Date.now();
+
+	const fileParams = getAllNotes()
+		.filter((n) => {
+			if (n.locked) return false;
+			if (n.password) return false;
+			if (n.expires) {
+				const exp = new Date(n.expires);
+				if (!isNaN(exp.getTime()) && now > exp.getTime()) return false;
+			}
+			return true;
+		})
+		.map((n) => ({
+			slug: n.slug.split("/"),
+		}));
 
 	const dirParams: { slug: string[] }[] = [];
 	function collectDirs(nodes: ReturnType<typeof getTree>) {
 		for (const n of nodes) {
 			if (n.type === "dir") {
-				dirParams.push({ slug: n.slug.split("/") });
-				collectDirs(n.children);
+				if (!n.locked) {
+					dirParams.push({ slug: n.slug.split("/") });
+					collectDirs(n.children);
+				}
 			}
 		}
 	}

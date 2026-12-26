@@ -2,15 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-	Lock,
-	ArrowRight,
-	FileText,
-	Link2,
-} from "lucide-react";
+import { Lock, ArrowRight, FileText, Link2 } from "lucide-react";
 import { NoteNavigation } from "@/components/NoteNavigation";
 import { NoteActions } from "@/components/NoteActions";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { Loader } from "@/components/Loader";
 import type { NavLink } from "@/lib/nav";
 
 type BacklinkItem = {
@@ -190,30 +186,36 @@ export function PasswordGate({
 				<h1 className="password-gate__title">Страница защищена паролем</h1>
 				{hint && <p className="password-gate__hint">{hint}</p>}
 
-				<form className="password-gate__form" onSubmit={onSubmit}>
-					<input
-						type="password"
-						className="password-gate__input"
-						placeholder="Введите пароль"
-						value={value}
-						onChange={(e) => setValue(e.target.value)}
-						autoFocus
-						aria-label="Пароль"
-					/>
-					<button
-						type="submit"
-						className="password-gate__submit"
-						disabled={checking || !value.trim()}
-					>
-						{checking ? "…" : "Открыть"}
-						<ArrowRight size={16} />
-					</button>
-				</form>
+				{checking ? (
+					<Loader label="Проверка пароля…" />
+				) : (
+					<>
+						<form className="password-gate__form" onSubmit={onSubmit}>
+							<input
+								type="password"
+								className="password-gate__input"
+								placeholder="Введите пароль"
+								value={value}
+								onChange={(e) => setValue(e.target.value)}
+								autoFocus
+								aria-label="Пароль"
+							/>
+							<button
+								type="submit"
+								className="password-gate__submit"
+								disabled={checking || !value.trim()}
+							>
+								Открыть
+								<ArrowRight size={16} />
+							</button>
+						</form>
 
-				{error && (
-					<p className="password-gate__error">
-						Неверный пароль. Попробуйте снова.
-					</p>
+						{error && (
+							<p className="password-gate__error">
+								Неверный пароль. Попробуйте снова.
+							</p>
+						)}
+					</>
 				)}
 			</div>
 		</main>

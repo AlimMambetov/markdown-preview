@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { memoize } from "./cache";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -12,7 +13,7 @@ export type CoverSet = {
 	mobile?: string;
 };
 
-export function buildImageIndex(): Map<string, string> {
+export const buildImageIndex = memoize<Map<string, string>>(() => {
 	const index = new Map<string, string>();
 
 	function walk(dir: string, rel: string) {
@@ -32,7 +33,7 @@ export function buildImageIndex(): Map<string, string> {
 
 	walk(CONTENT_DIR, "");
 	return index;
-}
+});
 
 function isExternal(s: string): boolean {
 	return /^https?:\/\//i.test(s);

@@ -4,6 +4,7 @@ import matter from "gray-matter";
 import { parseNavLink, type NavLink } from "./nav";
 import { formatDateOnly, formatDateTime, formatTimeOnly } from "./date";
 import { resolveCover, type CoverSet } from "./cover";
+import { memoize } from "./cache";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -108,7 +109,7 @@ function parseNoteMeta(
 	};
 }
 
-export function getAllNotes(): NoteMeta[] {
+export const getAllNotes = memoize<NoteMeta[]>(() => {
 	const notes: NoteMeta[] = [];
 
 	function walk(dir: string) {
@@ -139,7 +140,7 @@ export function getAllNotes(): NoteMeta[] {
 	}
 
 	return notes;
-}
+});
 
 export function getNote(slug: string): Note | null {
 	const full = path.resolve(CONTENT_DIR, slug + ".md");

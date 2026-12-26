@@ -3,6 +3,7 @@ import path from "path";
 import { visit } from "unist-util-visit";
 import type { Root, Image } from "mdast";
 import type { Plugin } from "unified";
+import { memoize } from "./cache";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -23,7 +24,7 @@ function kindByExt(ext: string): MediaKind | null {
 	return null;
 }
 
-export function buildAssetIndex(): Map<string, string> {
+export const buildAssetIndex = memoize<Map<string, string>>(() => {
 	const index = new Map<string, string>();
 
 	function walk(dir: string, rel: string) {
@@ -48,7 +49,7 @@ export function buildAssetIndex(): Map<string, string> {
 
 	walk(CONTENT_DIR, "");
 	return index;
-}
+});
 
 const EMBED_RE = /!\[\[([^\]]+)\]\]/g;
 
