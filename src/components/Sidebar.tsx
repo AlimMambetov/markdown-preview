@@ -5,9 +5,8 @@ import { SidebarTree } from "./SidebarTree";
 import { ThemeToggle } from "./ThemeToggle";
 import { WideToggle } from "./WideToggle";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
+import { PINNED_MIN, WIDE_MIN } from "@/config/site";
 import type { TreeNode } from "@/lib/tree";
-
-const PINNED_MIN_WIDTH = 1100;
 
 export function Sidebar({
 	tree,
@@ -26,13 +25,13 @@ export function Sidebar({
 		if (typeof window === "undefined") return;
 
 		const update = () => {
-			const isWide = window.innerWidth >= PINNED_MIN_WIDTH;
-			setPinned(isWide);
+			const w = window.innerWidth;
+			const isPinned = w >= PINNED_MIN;
+			setPinned(isPinned);
 
-			// при первом монтировании: на широком экране открываем по умолчанию
 			if (!didInit.current) {
 				didInit.current = true;
-				if (isWide && initialOpen === undefined) {
+				if (isPinned && initialOpen === undefined) {
 					setOpen(true);
 				}
 			}

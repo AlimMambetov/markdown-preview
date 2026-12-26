@@ -2,12 +2,14 @@
 
 import { useRef } from "react";
 import { useServerInsertedHTML } from "next/navigation";
+import { WIDE_MIN } from "@/config/site";
 
 const wideScript = `
 (function(){
   try {
     var w = localStorage.getItem('wide-mode') === 'true';
-    document.documentElement.dataset.wide = w ? 'true' : 'false';
+    var ok = window.innerWidth >= ${WIDE_MIN};
+    document.documentElement.dataset.wide = (w && ok) ? 'true' : 'false';
   } catch(e) {}
 })();
 `;

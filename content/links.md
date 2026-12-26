@@ -4,7 +4,7 @@ tags: [links]
 author: "Alim Mambetov"
 pinned: true
 order: 2
-password: al8866
+password: al88
 ---
 
 # Карта ссылок

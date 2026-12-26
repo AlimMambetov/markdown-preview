@@ -1,5 +1,11 @@
 const STORAGE_KEY = "wide-mode";
 const EVENT = "widemodechange";
+import { WIDE_MIN } from "@/config/site";
+
+export function isWideAvailable(): boolean {
+	if (typeof window === "undefined") return false;
+	return window.innerWidth >= WIDE_MIN;
+}
 
 export function getStoredWideMode(): boolean {
 	if (typeof window === "undefined") return false;
