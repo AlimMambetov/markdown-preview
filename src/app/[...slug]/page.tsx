@@ -17,6 +17,7 @@ import { NoteNavigation } from "@/components/NoteNavigation";
 import { Backlinks } from "@/components/Backlinks";
 import { NoteActions } from "@/components/NoteActions";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { PasswordGate } from "@/components/PasswordGate";
 
 export async function generateStaticParams() {
 	const fileParams = getAllNotes().map((n) => ({
@@ -39,20 +40,23 @@ export async function generateStaticParams() {
 
 export default async function CatchAllPage({
 	params,
-	searchParams,
 }: {
 	params: Promise<{ slug: string[] }>;
-	searchParams: Promise<{ password?: string }>;
 }) {
 	const { slug } = await params;
-	const { password } = await searchParams;
 	const slugStr = slug.join("/");
 
 	const node = findNode(slugStr);
 	if (!node) notFound();
 
-	const access = checkAccess(node, password);
-	if (!access.ok) notFound();
+	const access = checkAccess(node, undefined);
+	if (!access.ok) {
+		if (access.reason === "password") {
+			// страница с паролем — рендерим форму (контент подгрузится на клиенте)
+			return <PasswordGate slug={node.slug} />;
+		}
+		notFound();
+	}
 
 	const crumbs = getBreadcrumbs(slugStr);
 
@@ -66,7 +70,7 @@ export default async function CatchAllPage({
 		if (indexFile) {
 			const note = getNote(indexFile.slug);
 			if (note) {
-				indexHtml = await renderMarkdown(note.content, note.meta.slug, password);
+				indexHtml = await renderMarkdown(note.content, note.meta.slug);
 			}
 		}
 
@@ -167,7 +171,7 @@ export default async function CatchAllPage({
 	const note = getNote(node.slug);
 	if (!note) notFound();
 
-	const html = await renderMarkdown(note.content, note.meta.slug, password);
+	const html = await renderMarkdown(note.content, note.meta.slug);
 
 	const collectionNav = buildCollectionNav();
 	const nav = resolveNoteNav(note.meta, collectionNav);

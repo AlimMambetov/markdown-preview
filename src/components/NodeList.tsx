@@ -1,6 +1,19 @@
 import Link from "next/link";
-import { FileText, Folder } from "lucide-react";
-import { isVisibleInList, type TreeNode } from "@/lib/tree";
+import { FileText, Folder, Lock } from "lucide-react";
+import {
+	isVisibleInChildren,
+	isVisibleInList,
+	type TreeNode,
+} from "@/lib/tree";
+
+function visibleChildrenCount(node: TreeNode): number {
+	if (node.type !== "dir") return 0;
+	return node.children.filter(
+		(c) =>
+			!(c.type === "file" && c.name === "index.md") &&
+			isVisibleInChildren(c)
+	).length;
+}
 
 export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 	const visibleNodes = nodes.filter(isVisibleInList);
@@ -41,7 +54,7 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 								{node.title}
 							</Link>
 							<span className="node-list__count">
-								{node.children.length} эл.
+								{visibleChildrenCount(node)} эл.
 							</span>
 							{node.order !== undefined && (
 								<span className="node-list__order">№{node.order}</span>
@@ -61,6 +74,9 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 					) : (
 						<>
 							<Link href={`/${node.slug}`} className="node-list__file">
+								{node.password && (
+									<Lock size={14} className="node-list__lock" aria-label="Защищено паролем" />
+								)}
 								<FileText size={16} />
 								{node.title}
 							</Link>
@@ -77,17 +93,7 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 							)}
 							{node.tags.length > 0 && (
 								<span className="node-list__tags">
-									{node.tags.map((t, i) => (
-										<span key={t}>
-											{i > 0 && " "}
-											<Link
-												href={`/tags/${encodeURIComponent(String(t))}`}
-												className="node-list__tag-link"
-											>
-												#{t}
-											</Link>
-										</span>
-									))}
+									{node.tags.map((t) => `#${t}`).join(" ")}
 								</span>
 							)}
 							{node.description && (

@@ -13,14 +13,19 @@ import { remarkAssets, buildAssetIndex } from "./assets";
 import { remarkCallouts } from "./callouts";
 import { getTree } from "./tree";
 
-function buildExistingSet(): Set<string> {
+function buildExistingSet(): {
+	existing: Set<string>;
+	passwordSlugs: Set<string>;
+} {
 	const existing = new Set<string>();
+	const passwordSlugs = new Set<string>();
 
 	function collect(nodes: ReturnType<typeof getTree>) {
 		for (const n of nodes) {
 			if (n.type === "file") {
-				if (!n.locked && !n.password) {
+				if (!n.locked) {
 					existing.add(n.slug);
+					if (n.password) passwordSlugs.add(n.slug);
 				}
 			} else {
 				collect(n.children);
@@ -29,7 +34,7 @@ function buildExistingSet(): Set<string> {
 	}
 
 	collect(getTree());
-	return existing;
+	return { existing, passwordSlugs };
 }
 
 const VIDEO_EXT = new Set([".mp4", ".webm", ".ogg", ".mov", ".m4v"]);
@@ -102,7 +107,7 @@ export async function renderMarkdown(
 	currentSlug?: string,
 	password?: string
 ): Promise<string> {
-	const existing = buildExistingSet();
+	const { existing, passwordSlugs } = buildExistingSet();
 	const index = buildAssetIndex();
 
 	const preprocessed = preprocessExternalEmbeds(md);
@@ -111,7 +116,7 @@ export async function renderMarkdown(
 		.use(remarkParse)
 		.use(remarkAssets, { index, currentSlug, password })
 		.use(remarkGfm)
-		.use(remarkWikiLinks, { existing })
+		.use(remarkWikiLinks, { existing, passwordSlugs })
 		.use(remarkCallouts)
 		.use(remarkRehype, { allowDangerousHtml: true })
 		.use(rehypeRaw)

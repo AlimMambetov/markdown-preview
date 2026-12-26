@@ -6,18 +6,13 @@ export type CollectionNeighbors = {
 	next?: NavLink;
 };
 
-/**
- * Строит карту slug → { prev, next } для всех заметок с collection.
- * Сортировка внутри коллекции: order (если есть), затем title.
- * Исключаются locked/password/visible=false? — visible можно оставить,
- * но locked/password точно не должны быть соседями.
- */
-export function buildCollectionNav(): Map<string, CollectionNeighbors> {
-	const notes = getAllNotes().filter(
-		(n) => n.collection && !n.password
-	);
+function isPublic(n: NoteMeta): boolean {
+	return !n.locked && !n.password && n.visible !== false;
+}
 
-	// группируем по коллекции
+export function buildCollectionNav(): Map<string, CollectionNeighbors> {
+	const notes = getAllNotes().filter((n) => n.collection && isPublic(n));
+
 	const byCollection = new Map<string, NoteMeta[]>();
 	for (const n of notes) {
 		if (!n.collection) continue;
@@ -51,10 +46,6 @@ export function buildCollectionNav(): Map<string, CollectionNeighbors> {
 	return result;
 }
 
-/**
- * Возвращает эффективные prev/next для заметки:
- * ручные из frontmatter приоритетнее, иначе — из коллекции.
- */
 export function resolveNoteNav(
 	meta: NoteMeta,
 	collectionNav?: Map<string, CollectionNeighbors>

@@ -122,10 +122,7 @@ function parseAuthors(raw: unknown): string[] {
 	if (typeof raw === "string") {
 		const s = raw.trim();
 		if (!s) return [];
-		return s
-			.split(",")
-			.map((a) => a.trim())
-			.filter(Boolean);
+		return s.split(",").map((a) => a.trim()).filter(Boolean);
 	}
 	if (Array.isArray(raw)) {
 		return raw.map((a) => String(a).trim()).filter(Boolean);
@@ -138,10 +135,7 @@ function parseTags(raw: unknown): string[] {
 		return raw.map((t) => String(t).trim()).filter(Boolean);
 	}
 	if (typeof raw === "string") {
-		return raw
-			.split(",")
-			.map((t) => t.trim())
-			.filter(Boolean);
+		return raw.split(",").map((t) => t.trim()).filter(Boolean);
 	}
 	return [];
 }
@@ -188,13 +182,8 @@ function walk(
 			const hasIndexFile = fs.existsSync(indexPath);
 			const indexData = hasIndexFile ? readFrontmatter(indexPath) : {};
 
-			// publish: false в index.md → папка скрыта как visible: false
-			const publishHidden = indexData.publish === false;
-
-			const ownVisible = publishHidden ? false : indexData.visible;
-
 			const flags = inheritFlagsForDir(parentFlags, {
-				visible: ownVisible,
+				visible: indexData.visible,
 				locked: indexData.locked,
 				isUnderscore: entry.name.startsWith("_"),
 			});
@@ -339,7 +328,6 @@ export function isVisibleInList(node: TreeNode): boolean {
 	if (node.locked) return false;
 	if (!node.visible) return false;
 	if (node.isUnderscore) return false;
-	if (node.type === "file" && node.ownPassword) return false;
 	return true;
 }
 

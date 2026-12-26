@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FileText, Lock } from "lucide-react";
 import { getAllTags, getNotesByTag } from "@/lib/tags";
 
 export async function generateStaticParams() {
@@ -25,7 +26,15 @@ export default async function TagPage({
 				{notes.map((n) => (
 					<li key={n.slug} className="node-list__item">
 						<Link href={`/${n.slug}`} className="node-list__file">
-							📄 {n.title}
+							{n.password && (
+								<Lock
+									size={14}
+									className="node-list__lock"
+									aria-label="Защищено паролем"
+								/>
+							)}
+							<FileText size={16} />
+							{n.title}
 						</Link>
 						{n.description && (
 							<span className="node-list__desc">{n.description}</span>

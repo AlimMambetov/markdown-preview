@@ -70,10 +70,7 @@ function parseTags(raw: unknown): string[] {
 		return raw.map((t) => String(t).trim()).filter(Boolean);
 	}
 	if (typeof raw === "string") {
-		return raw
-			.split(",")
-			.map((t) => t.trim())
-			.filter(Boolean);
+		return raw.split(",").map((t) => t.trim()).filter(Boolean);
 	}
 	return [];
 }
@@ -125,8 +122,6 @@ export function getAllNotes(): NoteMeta[] {
 			} else if (entry.name.endsWith(".md")) {
 				const raw = fs.readFileSync(full, "utf8");
 				const { data } = matter(raw);
-
-				if (data.publish === false) continue;
 
 				const slug = path
 					.relative(CONTENT_DIR, full)

@@ -2,10 +2,22 @@
   color: var(--accent);
   text-decoration: none;
   border-bottom: 1px dashed var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 
   &:hover {
     text-decoration: none;
     border-bottom-style: solid;
+  }
+
+  &__lock {
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  &--password {
+    // замок перед текстом
   }
 
   &--missing {

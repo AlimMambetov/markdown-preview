@@ -1,12 +1,14 @@
 import { getAllNotes } from "@/lib/notes";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FileText, Lock } from "lucide-react";
 
 export async function generateStaticParams() {
 	const notes = getAllNotes();
 	const collections = new Set<string>();
 	for (const n of notes) {
-		if (n.collection && !n.locked && !n.password) collections.add(n.collection);
+		if (n.collection && !n.locked && n.visible !== false)
+			collections.add(n.collection);
 	}
 	return Array.from(collections).map((name) => ({ name }));
 }
@@ -20,7 +22,10 @@ export default async function CollectionPage({
 	const decoded = decodeURIComponent(name);
 
 	const notes = getAllNotes()
-		.filter((n) => n.collection === decoded && !n.locked && !n.password)
+		.filter(
+			(n) =>
+				n.collection === decoded && !n.locked && n.visible !== false
+		)
 		.sort((a, b) => {
 			if (a.order !== undefined && b.order !== undefined)
 				return a.order - b.order;
@@ -39,7 +44,15 @@ export default async function CollectionPage({
 				{notes.map((n) => (
 					<li key={n.slug} className="node-list__item">
 						<Link href={`/${n.slug}`} className="node-list__file">
-							📄 {n.title}
+							{n.password && (
+								<Lock
+									size={14}
+									className="node-list__lock"
+									aria-label="Защищено паролем"
+								/>
+							)}
+							<FileText size={16} />
+							{n.title}
 						</Link>
 						{n.order !== undefined && (
 							<span className="node-list__order">№{n.order}</span>

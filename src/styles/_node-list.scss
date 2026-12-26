@@ -103,4 +103,9 @@
     color: var(--text-muted);
     flex-basis: 100%;
   }
+
+  &__lock {
+    color: currentColor;
+    flex-shrink: 0;
+  }
 }

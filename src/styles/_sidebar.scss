@@ -303,19 +303,24 @@ html[data-sidebar-pinned] .layout-shell {
     color: var(--text-muted);
     font-size: 0.9rem;
   }
-}
 
-.sidebar-tree__collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.2s ease;
-
-  &--open {
-    grid-template-rows: 1fr;
+  &__lock {
+    color: currentColor;
+    flex-shrink: 0;
   }
-}
 
-.sidebar-tree__collapse-inner {
-  overflow: hidden;
-  min-height: 0;
+  &__collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.2s ease;
+
+    &--open {
+      grid-template-rows: 1fr;
+    }
+  }
+
+  &__collapse-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
 }

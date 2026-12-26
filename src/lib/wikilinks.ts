@@ -1,13 +1,19 @@
 import { visit } from "unist-util-visit";
 import type { Root, Text, Link, PhrasingContent } from "mdast";
 import type { Plugin } from "unified";
+import { Lock } from "lucide-static";
 
 export type WikiLinksOptions = {
 	existing: Set<string>;
+	passwordSlugs: Set<string>;
 };
 
-// negative lookbehind: не матчим ![[...]]
 const WIKI_RE = /(?<!!)\[\[([^\]]+)\]\]/g;
+
+const LOCK_SVG = Lock.replace(
+	"<svg",
+	'<svg class="wikilink__lock" width="12" height="12"'
+);
 
 type Parsed = {
 	target: string;
@@ -20,7 +26,8 @@ function parseWikiLink(raw: string): Parsed {
 	const alias = aliasParts.length > 0 ? aliasParts.join("|").trim() : undefined;
 
 	const [target, ...anchorParts] = targetPart.split("#");
-	const anchor = anchorParts.length > 0 ? anchorParts.join("#").trim() : undefined;
+	const anchor =
+		anchorParts.length > 0 ? anchorParts.join("#").trim() : undefined;
 
 	return { target: target.trim(), alias, anchor };
 }
@@ -34,7 +41,7 @@ function slugifyHeading(text: string): string {
 }
 
 export const remarkWikiLinks: Plugin<[WikiLinksOptions], Root> = (options) => {
-	const { existing } = options;
+	const { existing, passwordSlugs } = options;
 
 	return (tree) => {
 		visit(tree, "text", (node: Text, index, parent) => {
@@ -61,24 +68,38 @@ export const remarkWikiLinks: Plugin<[WikiLinksOptions], Root> = (options) => {
 
 				const targetSlug = target.replace(/\.md$/, "");
 				const exists = existing.has(targetSlug);
+				const isPassword = passwordSlugs.has(targetSlug);
 
 				const href =
 					"/" + targetSlug + (anchor ? "#" + slugifyHeading(anchor) : "");
 
+				const linkChildren: PhrasingContent[] = [];
+
+				if (isPassword) {
+					linkChildren.push({
+						type: "html",
+						value: LOCK_SVG,
+					} as any);
+				}
+
+				linkChildren.push({
+					type: "text",
+					value: alias ?? target,
+				});
+
+				const classes = exists
+					? isPassword
+						? ["wikilink", "wikilink--password"]
+						: ["wikilink"]
+					: ["wikilink", "wikilink--missing"];
+
 				const linkNode: Link = {
 					type: "link",
 					url: href,
-					children: [
-						{
-							type: "text",
-							value: alias ?? target,
-						},
-					],
+					children: linkChildren,
 					data: {
 						hProperties: {
-							className: exists
-								? ["wikilink"]
-								: ["wikilink", "wikilink--missing"],
+							className: classes,
 						},
 					},
 				};

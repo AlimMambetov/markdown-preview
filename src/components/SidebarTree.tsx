@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, FileText, Folder } from "lucide-react";
+import { ChevronRight, FileText, Folder, Lock } from "lucide-react";
 import type { TreeNode } from "@/lib/tree";
 
 function TreeNodeItem({
@@ -22,6 +22,9 @@ function TreeNodeItem({
 					className="sidebar-tree__link sidebar-tree__link--file"
 					style={{ paddingLeft: `${depth * 0.9 + 0.6}rem` }}
 				>
+					{node.password && (
+						<Lock size={12} className="sidebar-tree__lock" aria-label="Защищено паролем" />
+					)}
 					<FileText size={14} />
 					{node.title}
 				</Link>

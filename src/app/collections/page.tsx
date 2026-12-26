@@ -1,11 +1,12 @@
 import { getAllNotes } from "@/lib/notes";
 import Link from "next/link";
+import { Library } from "lucide-react";
 
 export default function CollectionsPage() {
 	const notes = getAllNotes();
 	const map = new Map<string, number>();
 	for (const n of notes) {
-		if (n.collection && !n.locked && !n.password) {
+		if (n.collection && !n.locked && n.visible !== false) {
 			map.set(n.collection, (map.get(n.collection) ?? 0) + 1);
 		}
 	}
@@ -28,7 +29,8 @@ export default function CollectionsPage() {
 								href={`/collections/${encodeURIComponent(name)}`}
 								className="node-list__dir"
 							>
-								📚 {name}
+								<Library size={16} />
+								{name}
 							</Link>
 							<span className="node-list__tags">{count} заметок</span>
 						</li>

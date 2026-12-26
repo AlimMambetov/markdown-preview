@@ -5,11 +5,15 @@ export type TagInfo = {
 	count: number;
 };
 
+function isPublic(n: NoteMeta): boolean {
+	return !n.locked && n.visible !== false;
+}
+
 export function getAllTags(): TagInfo[] {
 	const counts = new Map<string, number>();
 
 	for (const n of getAllNotes()) {
-		if (n.locked || n.password) continue;
+		if (!isPublic(n)) continue;
 		for (const t of n.tags) {
 			const tag = String(t).trim();
 			if (!tag) continue;
@@ -24,6 +28,6 @@ export function getAllTags(): TagInfo[] {
 
 export function getNotesByTag(tag: string): NoteMeta[] {
 	return getAllNotes()
-		.filter((n) => !n.locked && !n.password && n.tags.includes(tag))
+		.filter((n) => isPublic(n) && n.tags.includes(tag))
 		.sort((a, b) => a.title.localeCompare(b.title, "ru"));
 }
