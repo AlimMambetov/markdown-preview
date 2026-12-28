@@ -10,6 +10,8 @@ export type AccessFlags = {
 	visible: boolean;
 	locked: boolean;
 	password?: string;
+	collection?: string;
+	isCollectionRoot?: boolean;
 	ownVisible?: boolean;
 	ownLocked?: boolean;
 	ownPassword?: string;
@@ -61,7 +63,12 @@ export type TreeNode = FileNode | DirNode;
 
 function inheritFlagsForDir(
 	parent: AccessFlags,
-	own: { visible?: boolean; locked?: boolean; isUnderscore?: boolean }
+	own: {
+		visible?: boolean;
+		locked?: boolean;
+		isUnderscore?: boolean;
+		collection?: string;
+	}
 ): Omit<AccessFlags, "password" | "ownPassword"> {
 	const visible =
 		own.visible !== undefined
@@ -72,9 +79,15 @@ function inheritFlagsForDir(
 
 	const locked = parent.locked || own.locked === true;
 
+	const collection =
+		own.collection !== undefined ? own.collection : parent.collection;
+	const isCollectionRoot = own.collection !== undefined;
+
 	return {
 		visible,
 		locked,
+		collection,
+		isCollectionRoot,
 		ownVisible: own.visible,
 		ownLocked: own.locked,
 		isUnderscore: own.isUnderscore,
@@ -88,7 +101,9 @@ function inheritFlagsForFile(
 		locked?: boolean;
 		password?: string;
 		isUnderscore?: boolean;
-	}
+		collection?: string;
+	},
+	isIndex: boolean
 ): AccessFlags {
 	const visible =
 		own.visible !== undefined
@@ -99,10 +114,18 @@ function inheritFlagsForFile(
 
 	const locked = parent.locked || own.locked === true;
 
+	const collection =
+		own.collection !== undefined
+			? own.collection
+			: isIndex
+				? undefined
+				: parent.collection;
+
 	return {
 		visible,
 		locked,
 		password: own.password,
+		collection,
 		ownVisible: own.visible,
 		ownLocked: own.locked,
 		ownPassword: own.password,
@@ -187,6 +210,10 @@ function walk(
 				visible: indexData.visible,
 				locked: indexData.locked,
 				isUnderscore: entry.name.startsWith("_"),
+				collection:
+					typeof indexData.collection === "string"
+						? indexData.collection
+						: undefined,
 			});
 
 			const children = walk(full, rel, {
@@ -194,6 +221,7 @@ function walk(
 				visible: flags.visible,
 				locked: flags.locked,
 				password: undefined,
+				collection: flags.collection,
 			});
 
 			const indexFile = children.find(
@@ -225,10 +253,6 @@ function walk(
 				pinned: indexData.pinned === true,
 				color: typeof indexData.color === "string" ? indexData.color : undefined,
 				cover: resolveCover(indexData.cover, rel),
-				collection:
-					typeof indexData.collection === "string"
-						? indexData.collection
-						: undefined,
 				backlinks: indexData.backlinks === true,
 				...flags,
 			});
@@ -236,12 +260,18 @@ function walk(
 			const slug = rel.replace(/\.md$/, "");
 			const data = readFrontmatter(full);
 
-			const flags = inheritFlagsForFile(parentFlags, {
-				visible: data.visible,
-				locked: data.locked,
-				password: data.password,
-				isUnderscore: entry.name.startsWith("_"),
-			});
+			const flags = inheritFlagsForFile(
+				parentFlags,
+				{
+					visible: data.visible,
+					locked: data.locked,
+					password: data.password,
+					isUnderscore: entry.name.startsWith("_"),
+					collection:
+						typeof data.collection === "string" ? data.collection : undefined,
+				},
+				entry.name === "index.md"
+			);
 
 			result.push({
 				type: "file",
@@ -264,8 +294,6 @@ function walk(
 					slug,
 					typeof data.password === "string" ? data.password : undefined
 				),
-				collection:
-					typeof data.collection === "string" ? data.collection : undefined,
 				backlinks: data.backlinks === true,
 				...flags,
 			});

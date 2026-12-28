@@ -76,6 +76,34 @@ function parseTags(raw: unknown): string[] {
 	return [];
 }
 
+function resolveCollection(
+	slug: string,
+	own: string | undefined
+): string | undefined {
+	if (own !== undefined) return own;
+
+	const base = path.basename(slug);
+	if (base === "index") return undefined;
+
+	const parts = slug.split("/").filter(Boolean);
+	for (let i = parts.length - 2; i >= 0; i--) {
+		const ancestor = parts.slice(0, i + 1).join("/");
+		const indexPath = path.resolve(CONTENT_DIR, ancestor, "index.md");
+		if (!indexPath.startsWith(CONTENT_DIR + path.sep)) continue;
+		if (!fs.existsSync(indexPath)) continue;
+		try {
+			const raw = fs.readFileSync(indexPath, "utf8");
+			const { data } = matter(raw);
+			if (typeof data.collection === "string" && data.collection.trim()) {
+				return data.collection;
+			}
+		} catch {
+			// ignore
+		}
+	}
+	return undefined;
+}
+
 function parseNoteMeta(
 	slug: string,
 	data: Record<string, any>,
@@ -101,8 +129,10 @@ function parseNoteMeta(
 		password,
 		locked: data.locked === true,
 		visible: data.visible !== false,
-		collection:
-			typeof data.collection === "string" ? data.collection : undefined,
+		collection: resolveCollection(
+			slug,
+			typeof data.collection === "string" ? data.collection : undefined
+		),
 		backlinks: data.backlinks === true,
 		prev: parseNavLink(data.prev),
 		next: parseNavLink(data.next),

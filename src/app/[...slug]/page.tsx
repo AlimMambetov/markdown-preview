@@ -73,6 +73,7 @@ export default async function CatchAllPage({
 	}
 
 	const crumbs = getBreadcrumbs(slugStr);
+	const collectionNav = buildCollectionNav();
 
 	// ---------- Папка ----------
 	if (node.type === "dir") {
@@ -95,6 +96,8 @@ export default async function CatchAllPage({
 				isVisibleInChildren(c)
 		);
 
+		const dirNav = collectionNav.get(node.slug);
+
 		return (
 			<main
 				className="container"
@@ -105,6 +108,13 @@ export default async function CatchAllPage({
 				}
 			>
 				<Breadcrumbs items={crumbs} />
+
+				<NoteNavigation
+					prev={dirNav?.prev}
+					next={dirNav?.next}
+					order={node.order}
+					variant="header"
+				/>
 
 				{node.cover && (
 					<picture className="note__cover">
@@ -185,6 +195,13 @@ export default async function CatchAllPage({
 					<Backlinks backlinks={getBacklinks(node.slug)} />
 				)}
 
+				<NoteNavigation
+					prev={dirNav?.prev}
+					next={dirNav?.next}
+					order={node.order}
+					variant="footer"
+				/>
+
 				<ScrollToTop />
 			</main>
 		);
@@ -196,7 +213,6 @@ export default async function CatchAllPage({
 
 	const html = await renderMarkdown(note.content, note.meta.slug);
 
-	const collectionNav = buildCollectionNav();
 	const nav = resolveNoteNav(note.meta, collectionNav);
 
 	return (
