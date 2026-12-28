@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, Folder, Lock } from "lucide-react";
+import { FileText, Folder, Lock, User } from "lucide-react";
 import {
 	isVisibleInChildren,
 	isVisibleInList,
@@ -67,6 +67,34 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 									{node.collection}
 								</Link>
 							)}
+							{node.authors.length > 0 && (
+								<span className="note__author">
+									<User size={14} />
+									{node.authors.map((a, i) => (
+										<span key={a}>
+											{i > 0 && ", "}
+											<Link href={`/search?q=${encodeURIComponent(a)}`}>
+												{a}
+											</Link>
+										</span>
+									))}
+								</span>
+							)}
+							{node.tags.length > 0 && (
+								<span className="node-list__tags">
+									{node.tags.map((t, i) => (
+										<span key={t}>
+											{i > 0 && " "}
+											<Link
+												href={`/tags/${encodeURIComponent(String(t))}`}
+												className="node-list__tag-link"
+											>
+												#{t}
+											</Link>
+										</span>
+									))}
+								</span>
+							)}
 							{node.description && (
 								<span className="node-list__desc">{node.description}</span>
 							)}
@@ -75,7 +103,11 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 						<>
 							<Link href={`/${node.slug}`} className="node-list__file">
 								{node.password && (
-									<Lock size={14} className="node-list__lock" aria-label="Защищено паролем" />
+									<Lock
+										size={14}
+										className="node-list__lock"
+										aria-label="Защищено паролем"
+									/>
 								)}
 								<FileText size={16} />
 								{node.title}
@@ -91,9 +123,32 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 									{node.collection}
 								</Link>
 							)}
+							{node.authors.length > 0 && (
+								<span className="note__author">
+									<User size={14} />
+									{node.authors.map((a, i) => (
+										<span key={a}>
+											{i > 0 && ", "}
+											<Link href={`/search?q=${encodeURIComponent(a)}`}>
+												{a}
+											</Link>
+										</span>
+									))}
+								</span>
+							)}
 							{node.tags.length > 0 && (
 								<span className="node-list__tags">
-									{node.tags.map((t) => `#${t}`).join(" ")}
+									{node.tags.map((t, i) => (
+										<span key={t}>
+											{i > 0 && " "}
+											<Link
+												href={`/tags/${encodeURIComponent(String(t))}`}
+												className="node-list__tag-link"
+											>
+												#{t}
+											</Link>
+										</span>
+									))}
 								</span>
 							)}
 							{node.description && (

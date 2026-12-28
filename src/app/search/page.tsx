@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText } from "lucide-react";
+import { FileText, User } from "lucide-react";
 import { SearchInput } from "@/components/SearchInput";
 import { searchNotes } from "@/lib/search";
 
@@ -60,6 +60,20 @@ export default async function SearchPage({
 								<FileText size={16} />
 								{highlight(note.title, query)}
 							</Link>
+
+							{note.authors.length > 0 && (
+								<span className="note__author">
+									<User size={14} />
+									{note.authors.map((a, i) => (
+										<span key={a}>
+											{i > 0 && ", "}
+											<Link href={`/search?q=${encodeURIComponent(a)}`}>
+												{highlight(a, query)}
+											</Link>
+										</span>
+									))}
+								</span>
+							)}
 
 							{note.tags.length > 0 && (
 								<span className="node-list__tags">

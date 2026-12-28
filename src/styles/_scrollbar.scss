@@ -1,0 +1,17 @@
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  display: block;
+  background-color: var(--scrollbar-track, var(--bg-soft));
+
+  @media (max-width: 640px) {
+    width: 3px;
+    height: 3px;
+  }
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, var(--text-muted));
+  border-radius: 0;
+}

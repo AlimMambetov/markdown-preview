@@ -1,0 +1,10 @@
+{
+  "showUnsupportedFiles": true,
+  "alwaysUpdateLinks": true,
+  "attachmentFolderPath": "content",
+  "userIgnoreFilters": [
+    "node_modules/",
+    "public/",
+    "src/"
+  ]
+}

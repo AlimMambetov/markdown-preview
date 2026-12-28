@@ -1,0 +1,22 @@
+{
+  "excludeMenuLayer": "Global",
+  "excludeMode": "Full",
+  "ignorePatterns": "# скрыть всё в корне, кроме содержимого content\n/*\n!/content/\n!/content/**",
+  "profiles": [],
+  "propertyRules": "",
+  "shouldHideEmptyFolders": false,
+  "shouldIgnoreExcludedFiles": false,
+  "shouldIncludeGitIgnorePatterns": false,
+  "shouldRemoveFromLinkSuggestions": false,
+  "shouldRemoveFromQuickSwitcher": false,
+  "shouldSoftExcludeFromGraph": true,
+  "shouldSoftExcludeFromOtherFeatures": true,
+  "shouldSoftExcludeFromSearch": true,
+  "shouldSoftExcludeFromUnlinkedMentions": true,
+  "softIgnorePatterns": "",
+  "__obsidianLib": {
+    "changelogNotice": {
+      "lastSeenVersion": "5.4.0"
+    }
+  }
+}

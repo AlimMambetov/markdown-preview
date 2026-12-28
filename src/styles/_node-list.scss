@@ -109,3 +109,13 @@
     flex-shrink: 0;
   }
 }
+
+.node-list__tag-link {
+  color: var(--text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+}

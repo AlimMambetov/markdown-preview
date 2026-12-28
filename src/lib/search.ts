@@ -61,6 +61,13 @@ function scoreNote(
 		}
 	}
 
+	for (const a of note.authors) {
+		if (String(a).toLowerCase().includes(ql)) {
+			score += 40;
+			break;
+		}
+	}
+
 	const cl = content.toLowerCase();
 	const firstIdx = cl.indexOf(ql);
 	if (firstIdx !== -1) {

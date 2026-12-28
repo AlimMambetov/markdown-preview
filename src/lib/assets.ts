@@ -3,7 +3,6 @@ import path from "path";
 import { visit } from "unist-util-visit";
 import type { Root, Image } from "mdast";
 import type { Plugin } from "unified";
-import { memoize } from "./cache";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -24,7 +23,7 @@ function kindByExt(ext: string): MediaKind | null {
 	return null;
 }
 
-export const buildAssetIndex = memoize<Map<string, string>>(() => {
+export function buildAssetIndex(): Map<string, string> {
 	const index = new Map<string, string>();
 
 	function walk(dir: string, rel: string) {
@@ -49,7 +48,7 @@ export const buildAssetIndex = memoize<Map<string, string>>(() => {
 
 	walk(CONTENT_DIR, "");
 	return index;
-});
+}
 
 const EMBED_RE = /!\[\[([^\]]+)\]\]/g;
 
@@ -74,25 +73,48 @@ function convertGoogleDriveUrl(url: string, kind: MediaKind): string {
 	return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
 }
 
-function parseEmbed(raw: string): {
+type ParsedEmbed = {
 	file: string;
 	width?: number;
 	height?: number;
-} {
-	const [filePart, ...sizeParts] = raw.split("|");
-	const file = filePart.trim();
+	wrap?: "left" | "right";
+	gap?: number;
+};
+
+function parseEmbed(raw: string): ParsedEmbed {
+	const parts = raw.split("|").map((p) => p.trim()).filter(Boolean);
+	const file = parts[0] ?? "";
+
 	let width: number | undefined;
 	let height: number | undefined;
+	let wrap: "left" | "right" | undefined;
+	let gap: number | undefined;
 
-	if (sizeParts.length > 0) {
-		const size = sizeParts[0].trim();
-		const m = size.match(/^(\d+)(?:x(\d+))?$/);
-		if (m) {
-			width = parseInt(m[1], 10);
-			if (m[2]) height = parseInt(m[2], 10);
+	for (const p of parts.slice(1)) {
+		const size = p.match(/^(\d+)(?:x(\d+))?$/);
+		if (size) {
+			width = parseInt(size[1], 10);
+			if (size[2]) height = parseInt(size[2], 10);
+			continue;
+		}
+
+		if (p === "wrap-left") {
+			wrap = "left";
+			continue;
+		}
+		if (p === "wrap-right") {
+			wrap = "right";
+			continue;
+		}
+
+		const gapMatch = p.match(/^gap-(\d+)$/);
+		if (gapMatch) {
+			gap = parseInt(gapMatch[1], 10);
+			continue;
 		}
 	}
-	return { file, width, height };
+
+	return { file, width, height, wrap, gap };
 }
 
 function resolveLocalPath(
@@ -153,7 +175,7 @@ export const remarkAssets: Plugin<[AssetsOptions], Root> = (options) => {
 					children.push({ type: "text", value: text.slice(last, start) });
 				}
 
-				const { file, width, height } = parseEmbed(inner);
+				const { file, width, height, wrap, gap } = parseEmbed(inner);
 				const alt = file;
 
 				let src: string | undefined;
@@ -195,14 +217,21 @@ export const remarkAssets: Plugin<[AssetsOptions], Root> = (options) => {
 						alt,
 						title: null,
 					};
-					if (width) {
-						img.data = {
-							hProperties: {
-								width,
-								...(height ? { height } : {}),
-							},
-						};
+
+					const classes: string[] = [];
+					if (wrap === "left") classes.push("embed-wrap-left");
+					if (wrap === "right") classes.push("embed-wrap-right");
+					if (gap !== undefined) classes.push(`embed-gap-${gap}`);
+
+					const hProperties: Record<string, any> = {};
+					if (width) hProperties.width = width;
+					if (height) hProperties.height = height;
+					if (classes.length > 0) hProperties.className = classes;
+
+					if (Object.keys(hProperties).length > 0) {
+						img.data = { hProperties };
 					}
+
 					children.push(img);
 				} else if (kind === "video") {
 					children.push({

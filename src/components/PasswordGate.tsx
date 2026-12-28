@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Lock, ArrowRight, FileText, Link2 } from "lucide-react";
+import { Lock, ArrowRight, FileText, Link2, User } from "lucide-react";
 import { NoteNavigation } from "@/components/NoteNavigation";
 import { NoteActions } from "@/components/NoteActions";
 import { ScrollToTop } from "@/components/ScrollToTop";
@@ -103,9 +103,14 @@ export function PasswordGate({
 
 				<div className="note__meta">
 					{data.authors.length > 0 && (
-						<span>
-							{data.authors.length === 1 ? "Автор" : "Авторы"}:{" "}
-							{data.authors.join(", ")}
+						<span className="note__author">
+							<User size={14} />
+							{data.authors.map((a, i) => (
+								<span key={a}>
+									{i > 0 && ", "}
+									<Link href={`/search?q=${encodeURIComponent(a)}`}>{a}</Link>
+								</span>
+							))}
 						</span>
 					)}
 					{data.date && <span>Дата: {data.date}</span>}

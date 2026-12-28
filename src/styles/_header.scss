@@ -12,22 +12,20 @@
   &__nav {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 1.25rem;
   }
 
   &__link {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.35rem 0.7rem;
-    border: 1px solid transparent;
-    border-radius: 8px;
+    padding: 0.35rem 0;
     font-size: 0.9rem;
     color: var(--text-muted);
     text-decoration: none;
+    border-bottom: 2px solid transparent;
     transition:
       color 0.15s,
-      background 0.15s,
       border-color 0.15s;
 
     &:hover {
@@ -37,20 +35,17 @@
 
     &--active {
       color: var(--accent);
-      background: var(--bg-soft);
-      border-color: var(--border);
+      border-bottom-color: var(--accent);
     }
   }
 }
 
-// wide-режим (доступен при width >= WIDE_MIN = 1380)
 @media (min-width: 1380px) {
   html[data-wide="true"] .site-header {
     max-width: 1100px;
   }
 }
 
-// Резерв под кнопку ☰ (сайдбар выезжающий) — только при width < PINNED_MIN (1100)
 @media (min-width: 641px) and (max-width: 1099px) {
   html:not([data-sidebar-pinned]) .site-header {
     padding-left: 4rem;
@@ -92,14 +87,15 @@
       justify-content: center;
       gap: 0.15rem;
       padding: 0.35rem 0.25rem;
-      border: 1px solid transparent;
-      border-radius: 8px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
       color: var(--text-muted);
       text-decoration: none;
       font-size: 0.7rem;
+      border-top: 2px solid transparent;
       transition:
         color 0.15s,
-        background 0.15s,
         border-color 0.15s;
 
       font-family: inherit;
@@ -123,8 +119,7 @@
 
       &--active {
         color: var(--accent);
-        background: var(--bg-soft);
-        border-color: var(--border);
+        border-top-color: var(--accent);
       }
     }
 

@@ -20,45 +20,57 @@
   background: var(--bg-soft);
 }
 
-.embed-drive-wrap {
-  margin: 1rem 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+// ============================================================
+// Обтекание изображений текстом (Image Text Wrap)
+// ============================================================
+
+.note__content img.embed-wrap-left {
+  float: left;
+  margin: 0.25rem 1rem 0.75rem 0;
+  max-width: 50%;
+  height: auto;
 }
 
-.embed-drive-video {
+.note__content img.embed-wrap-right {
+  float: right;
+  margin: 0.25rem 0 0.75rem 1rem;
+  max-width: 50%;
+  height: auto;
+}
+
+.note__content img.embed-gap-0 {
+  margin-left: 0;
+  margin-right: 0;
+}
+.note__content img.embed-gap-8 {
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+}
+.note__content img.embed-gap-16 {
+  margin-left: 1rem;
+  margin-right: 1rem;
+}
+.note__content img.embed-gap-24 {
+  margin-left: 1.5rem;
+  margin-right: 1.5rem;
+}
+
+// clearfix: чтобы float не вылезал на следующий блок
+.note__content p:has(img.embed-wrap-left)::after,
+.note__content p:has(img.embed-wrap-right)::after {
+  content: "";
   display: block;
-  width: 100%;
-  max-height: 80vh;
-  border-radius: 6px;
-  background: #000;
+  clear: both;
 }
 
-.embed-drive {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  border-radius: 6px;
-  background: #000;
-
-  @media (max-width: 640px) {
-    aspect-ratio: auto;
-    height: 80vw;
-    min-height: 300px;
-    max-height: 85vh;
-  }
-}
-
-.embed-drive-open {
-  align-self: flex-end;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--accent);
-    text-decoration: underline;
+// Адаптив: на мобильных отключаем обтекание
+@media (max-width: 640px) {
+  .note__content img.embed-wrap-left,
+  .note__content img.embed-wrap-right {
+    float: none;
+    display: block;
+    max-width: 100%;
+    width: 100%;
+    margin: 0.75rem auto;
   }
 }

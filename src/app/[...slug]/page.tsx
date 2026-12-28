@@ -11,6 +11,7 @@ import { buildCollectionNav, resolveNoteNav } from "@/lib/collectionNav";
 import { getBacklinks } from "@/lib/backlinks";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { User } from "lucide-react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { NodeList } from "@/components/NodeList";
 import { NoteNavigation } from "@/components/NoteNavigation";
@@ -66,7 +67,6 @@ export default async function CatchAllPage({
 	const access = checkAccess(node, undefined);
 	if (!access.ok) {
 		if (access.reason === "password") {
-			// страница с паролем — рендерим форму (контент подгрузится на клиенте)
 			return <PasswordGate slug={node.slug} />;
 		}
 		notFound();
@@ -80,12 +80,13 @@ export default async function CatchAllPage({
 			(c) => c.type === "file" && c.name === "index.md"
 		);
 
+		const indexNote = indexFile ? getNote(indexFile.slug) : null;
+		const indexRaw = indexNote?.content?.trim() ?? "";
+		const hasIndexContent = indexRaw.length > 0;
+
 		let indexHtml = "";
-		if (indexFile) {
-			const note = getNote(indexFile.slug);
-			if (note) {
-				indexHtml = await renderMarkdown(note.content, note.meta.slug);
-			}
+		if (hasIndexContent && indexNote) {
+			indexHtml = await renderMarkdown(indexNote.content, indexNote.meta.slug);
 		}
 
 		const otherChildren = node.children.filter(
@@ -130,9 +131,14 @@ export default async function CatchAllPage({
 					node.collection) && (
 						<div className="note__meta">
 							{node.authors.length > 0 && (
-								<span>
-									{node.authors.length === 1 ? "Автор" : "Авторы"}:{" "}
-									{node.authors.join(", ")}
+								<span className="note__author">
+									<User size={14} />
+									{node.authors.map((a, i) => (
+										<span key={a}>
+											{i > 0 && ", "}
+											<Link href={`/search?q=${encodeURIComponent(a)}`}>{a}</Link>
+										</span>
+									))}
 								</span>
 							)}
 							{node.date && <span>Дата: {node.date}</span>}
@@ -163,11 +169,14 @@ export default async function CatchAllPage({
 					</ul>
 				)}
 
-				{indexFile && (
-					<div
-						className="note__content"
-						dangerouslySetInnerHTML={{ __html: indexHtml }}
-					/>
+				{hasIndexContent && (
+					<>
+						<div
+							className="note__content"
+							dangerouslySetInnerHTML={{ __html: indexHtml }}
+						/>
+						<hr className="folder-divider" />
+					</>
 				)}
 
 				<NodeList nodes={otherChildren} />
@@ -230,9 +239,14 @@ export default async function CatchAllPage({
 
 			<div className="note__meta">
 				{note.meta.authors.length > 0 && (
-					<span>
-						{note.meta.authors.length === 1 ? "Автор" : "Авторы"}:{" "}
-						{note.meta.authors.join(", ")}
+					<span className="note__author">
+						<User size={14} />
+						{note.meta.authors.map((a, i) => (
+							<span key={a}>
+								{i > 0 && ", "}
+								<Link href={`/search?q=${encodeURIComponent(a)}`}>{a}</Link>
+							</span>
+						))}
 					</span>
 				)}
 				{note.meta.date && <span>Дата: {note.meta.date}</span>}

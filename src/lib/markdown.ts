@@ -2,6 +2,7 @@ import path from "path";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
+import remarkBreaks from "remark-breaks";
 import remarkRehype from "remark-rehype";
 import rehypeRaw from "rehype-raw";
 import rehypeHighlight from "rehype-highlight";
@@ -48,16 +49,6 @@ function kindByExt(ext: string): "image" | "video" | "audio" | "pdf" {
 	return "image";
 }
 
-function extractDriveId(url: string): string | null {
-	const m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-	return m ? m[1] : null;
-}
-
-function driveVideoHtml(id: string): string {
-	const driveUrl = `https://drive.google.com/file/d/${id}/view`;
-	return `<div class="embed-drive-wrap"><video class="embed-drive-video" controls preload="metadata" src="/api/stream/${id}"></video><a class="embed-drive-open" href="${driveUrl}" target="_blank" rel="noopener noreferrer">Открыть в Google Drive</a></div>`;
-}
-
 function preprocessExternalEmbeds(md: string): string {
 	return md.replace(/!\[\[(https?:\/\/[^\]]+)\]\]/g, (_, rawUrl: string) => {
 		const url = rawUrl.trim();
@@ -66,34 +57,7 @@ function preprocessExternalEmbeds(md: string): string {
 			ext = path.extname(new URL(url).pathname).toLowerCase();
 		} catch { }
 
-		const driveId = extractDriveId(url);
-
-		// Google Drive без расширения — видео через прокси /api/stream/ID
-		if (driveId && !ext) {
-			return driveVideoHtml(driveId);
-		}
-
 		const kind = kindByExt(ext);
-
-		if (driveId && ext) {
-			const src =
-				kind === "image"
-					? `https://lh3.googleusercontent.com/d/${driveId}`
-					: kind === "pdf"
-						? `https://drive.google.com/file/d/${driveId}/preview`
-						: `https://drive.usercontent.google.com/download?id=${driveId}&export=download&confirm=t`;
-
-			if (kind === "video") {
-				return `<video controls preload="metadata" src="${src}"></video>`;
-			}
-			if (kind === "audio") {
-				return `<audio controls preload="metadata" src="${src}"></audio>`;
-			}
-			if (kind === "pdf") {
-				return `<iframe class="pdf-embed" src="${src}" loading="lazy"></iframe>`;
-			}
-			return `![](${src})`;
-		}
 
 		if (kind === "video") {
 			return `<video controls preload="metadata" src="${url}"></video>`;
@@ -108,6 +72,11 @@ function preprocessExternalEmbeds(md: string): string {
 	});
 }
 
+/** Пустые строки (2+ переноса) → <br> (по одному на каждую пустую строку) */
+function preprocessEmptyLines(md: string): string {
+	return md.replace(/\n{2,}/g, (m) => "<br>".repeat(m.length - 1));
+}
+
 export async function renderMarkdown(
 	md: string,
 	currentSlug?: string,
@@ -116,17 +85,20 @@ export async function renderMarkdown(
 	const { existing, passwordSlugs } = buildExistingSet();
 	const index = buildAssetIndex();
 
-	const preprocessed = preprocessExternalEmbeds(md);
+	const preprocessed = preprocessEmptyLines(
+		preprocessExternalEmbeds(md)
+	);
 
 	const file = await unified()
 		.use(remarkParse)
+		.use(remarkBreaks)
 		.use(remarkAssets, { index, currentSlug, password })
 		.use(remarkGfm)
 		.use(remarkWikiLinks, { existing, passwordSlugs })
 		.use(remarkCallouts)
 		.use(remarkRehype, { allowDangerousHtml: true })
 		.use(rehypeRaw)
-		.use(rehypeHighlight, { detect: false, ignoreMissing: true })
+		.use(rehypeHighlight, { detect: true, ignoreMissing: true })
 		.use(rehypeSlug)
 		.use(rehypeAutolinkHeadings, {
 			behavior: "append",

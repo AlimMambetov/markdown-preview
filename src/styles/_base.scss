@@ -11,8 +11,6 @@
 
 html {
   overflow-y: scroll;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
 }
 
 img,
@@ -36,32 +34,6 @@ body {
   transition:
     background-color 0.25s ease,
     color 0.25s ease;
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-  transition: background-color 0.15s ease;
-
-  &:hover {
-    background: var(--text-muted);
-    background-clip: content-box;
-  }
-}
-
-::-webkit-scrollbar-corner {
-  background: transparent;
 }
 
 a {

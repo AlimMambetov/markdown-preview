@@ -1,0 +1,11 @@
+{
+  "author": "mnaoumov",
+  "authorUrl": "https://github.com/mnaoumov/",
+  "description": "Hides the files you choose everywhere in the app, picked with gitignore patterns, where the built-in Excluded files setting only dims them.",
+  "fundingUrl": "https://www.buymeacoffee.com/mnaoumov",
+  "id": "advanced-exclude",
+  "isDesktopOnly": false,
+  "name": "Advanced Exclude",
+  "version": "5.4.0",
+  "minAppVersion": "1.15.1"
+}
