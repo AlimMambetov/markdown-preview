@@ -1,3 +1,5 @@
+@use "./variables" as *;
+
 .sidebar-toggle {
   position: fixed;
   left: 1rem;
@@ -19,11 +21,13 @@
     border-color 0.15s,
     background 0.15s;
 
-  &:hover {
-    border-color: var(--accent);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--accent);
+    }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: $bp-mobile) {
     display: none;
   }
 }
@@ -96,9 +100,11 @@
       color 0.15s,
       background 0.15s;
 
-    &:hover {
-      color: var(--accent);
-      background: var(--bg-soft);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--accent);
+        background: var(--bg-soft);
+      }
     }
   }
 
@@ -117,11 +123,53 @@
     display: block;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: $bp-mobile) {
     width: 100%;
     max-width: 100%;
     border-right: none;
     z-index: 250;
+  }
+}
+
+.sidebar-favs {
+  padding: 0.25rem 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.35rem 0.4rem;
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.9rem;
+    transition:
+      background 0.15s,
+      color 0.15s;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--bg-soft);
+        color: var(--accent);
+        text-decoration: none;
+      }
+    }
+
+    &:active {
+      background: var(--bg-soft);
+    }
+  }
+
+  &__count {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.05rem 0.4rem;
   }
 }
 
@@ -157,10 +205,12 @@ html[data-sidebar-pinned] .layout-shell {
     color 0.2s ease,
     transform 0.2s ease;
 
-  &:hover {
-    background: var(--bg-soft);
-    border-color: var(--border);
-    color: var(--text);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--bg-soft);
+      border-color: var(--border);
+      color: var(--text);
+    }
   }
 
   &:active {
@@ -174,8 +224,10 @@ html[data-sidebar-pinned] .layout-shell {
     transition: transform 0.35s ease;
   }
 
-  &:hover &__icon {
-    transform: rotate(-20deg) scale(1.08);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover &__icon {
+      transform: rotate(-20deg) scale(1.08);
+    }
   }
 }
 
@@ -203,10 +255,12 @@ html[data-sidebar-pinned] .layout-shell {
     color 0.2s ease,
     transform 0.2s ease;
 
-  &:hover {
-    background: var(--bg-soft);
-    border-color: var(--border);
-    color: var(--text);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--bg-soft);
+      border-color: var(--border);
+      color: var(--text);
+    }
   }
 
   &:active {
@@ -217,7 +271,7 @@ html[data-sidebar-pinned] .layout-shell {
     color: var(--accent);
   }
 
-  @media (max-width: 1099px) {
+  @media (max-width: ($bp-pinned - 1px)) {
     display: none;
   }
 }
@@ -240,7 +294,19 @@ html[data-sidebar-pinned] .layout-shell {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.15rem 0.4rem;
+    padding: 0 0.4rem;
+    border-radius: 6px;
+    transition: background 0.15s;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--bg-soft);
+
+        .sidebar-tree__link {
+          color: var(--accent);
+        }
+      }
+    }
   }
 
   &__toggle {
@@ -250,16 +316,22 @@ html[data-sidebar-pinned] .layout-shell {
     color: var(--text-muted);
     font-size: 0.8rem;
     width: 1.2rem;
+    height: 1.6rem;
     line-height: 1;
     padding: 0;
     text-align: center;
-    transition: transform 0.15s ease;
+    transition:
+      transform 0.15s ease,
+      color 0.15s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: 0 0 auto;
 
-    &:hover {
-      color: var(--accent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--accent);
+      }
     }
 
     &:disabled {
@@ -281,14 +353,21 @@ html[data-sidebar-pinned] .layout-shell {
     align-items: center;
     gap: 0.35rem;
     flex: 1;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: color 0.15s;
 
-    &:hover {
-      background: var(--bg-soft);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--accent);
+        text-decoration: none;
+      }
+    }
+
+    &:active {
       color: var(--accent);
-      text-decoration: none;
     }
   }
 
@@ -306,6 +385,12 @@ html[data-sidebar-pinned] .layout-shell {
 
   &__lock {
     color: currentColor;
+    flex-shrink: 0;
+  }
+
+  &__fav {
+    color: var(--accent);
+    margin-left: auto;
     flex-shrink: 0;
   }
 

@@ -2,6 +2,7 @@ import { getAllNotes, type NoteMeta } from "./notes";
 import { getTree, type DirNode, type TreeNode } from "./tree";
 import { memoize } from "./cache";
 import type { NavLink } from "./nav";
+import { isPublicNode, isPublicNote } from "./visibility";
 
 export type CollectionNeighbors = {
 	prev?: NavLink;
@@ -12,14 +13,6 @@ type NavItem = {
 	slug: string;
 	title: string;
 };
-
-function isPublicFlat(n: NoteMeta): boolean {
-	return !n.locked && !n.password && n.visible !== false;
-}
-
-function isPublicHier(n: TreeNode): boolean {
-	return !n.locked && n.visible !== false;
-}
 
 function collectBookRoots(nodes: TreeNode[], out: DirNode[]) {
 	for (const n of nodes) {
@@ -34,10 +27,10 @@ function collectDirFiles(dir: DirNode, out: NavItem[]) {
 	for (const child of dir.children) {
 		if (child.type === "file") {
 			if (child.name === "index.md") continue;
-			if (!isPublicHier(child)) continue;
+			if (!isPublicNode(child)) continue;
 			out.push({ slug: child.slug, title: child.title });
 		} else {
-			if (!isPublicHier(child)) continue;
+			if (!isPublicNode(child)) continue;
 			collectDirFiles(child, out);
 		}
 	}
@@ -72,16 +65,14 @@ export const buildCollectionNav = memoize<
 	}
 
 	for (const root of roots) {
-		const items: NavItem[] = [];
-
 		if (root.hasIndex) {
-			items.push({ slug: root.slug, title: root.title });
+			// сам корень книги добавится ниже через связку с первой главой
 		}
 
 		const dirChildren: DirNode[] = [];
 		for (const child of root.children) {
 			if (child.type === "dir") {
-				if (child.locked || child.visible === false) continue;
+				if (!isPublicNode(child)) continue;
 				dirChildren.push(child);
 			}
 		}
@@ -108,7 +99,7 @@ export const buildCollectionNav = memoize<
 	}
 
 	const notes = getAllNotes().filter(
-		(n) => n.collection && isPublicFlat(n) && !bookNames.has(n.collection)
+		(n) => n.collection && isPublicNote(n) && !bookNames.has(n.collection)
 	);
 
 	const byCollection = new Map<string, NoteMeta[]>();

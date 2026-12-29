@@ -13,6 +13,7 @@ import { remarkWikiLinks } from "./wikilinks";
 import { remarkAssets, buildAssetIndex } from "./assets";
 import { remarkCallouts } from "./callouts";
 import { getTree } from "./tree";
+import { proxifyGithubRelease } from "./external";
 
 function buildExistingSet(): {
 	existing: Set<string>;
@@ -55,24 +56,26 @@ function preprocessExternalEmbeds(md: string): string {
 		let ext = "";
 		try {
 			ext = path.extname(new URL(url).pathname).toLowerCase();
-		} catch { }
+		} catch {
+			// ignore
+		}
 
 		const kind = kindByExt(ext);
+		const src = proxifyGithubRelease(url);
 
 		if (kind === "video") {
-			return `<video controls preload="metadata" src="${url}"></video>`;
+			return `<video controls preload="metadata" src="${src}"></video>`;
 		}
 		if (kind === "audio") {
-			return `<audio controls preload="metadata" src="${url}"></audio>`;
+			return `<audio controls preload="metadata" src="${src}"></audio>`;
 		}
 		if (kind === "pdf") {
-			return `<iframe class="pdf-embed" src="${url}" loading="lazy"></iframe>`;
+			return `<iframe class="pdf-embed" src="${src}" loading="lazy"></iframe>`;
 		}
-		return `![](${url})`;
+		return `<img src="${src}" alt="" />`;
 	});
 }
 
-/** Пустые строки (2+ переноса) → <br> (по одному на каждую пустую строку) */
 function preprocessEmptyLines(md: string): string {
 	return md.replace(/\n{2,}/g, (m) => "<br>".repeat(m.length - 1));
 }

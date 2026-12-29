@@ -6,39 +6,30 @@ import {
 	applyTheme,
 	getStoredTheme,
 	getSystemTheme,
+	THEME_EVENT,
 	type Theme,
 } from "@/lib/theme";
+import { useStorageValue } from "@/hooks";
 
 export function ThemeToggle() {
-	const [theme, setTheme] = useState<Theme>("light");
 	const [mounted, setMounted] = useState(false);
+	const stored = useStorageValue<Theme | null>({
+		read: () => getStoredTheme() ?? getSystemTheme(),
+		event: THEME_EVENT,
+	});
+
+	const theme: Theme = stored ?? "light";
 
 	useEffect(() => {
-		const stored = getStoredTheme();
-		const initial = stored ?? getSystemTheme();
-		setTheme(initial);
-		applyTheme(initial);
 		setMounted(true);
-
-		const onChange = () => {
-			const t = getStoredTheme() ?? getSystemTheme();
-			setTheme(t);
-		};
-
-		window.addEventListener("storage", onChange);
-		window.addEventListener("themechange", onChange as EventListener);
-
-		return () => {
-			window.removeEventListener("storage", onChange);
-			window.removeEventListener("themechange", onChange as EventListener);
-		};
+		const initial = getStoredTheme() ?? getSystemTheme();
+		applyTheme(initial);
 	}, []);
 
 	const toggle = () => {
 		const next: Theme = theme === "dark" ? "light" : "dark";
-		setTheme(next);
 		applyTheme(next);
-		window.dispatchEvent(new Event("themechange"));
+		window.dispatchEvent(new Event(THEME_EVENT));
 	};
 
 	return (

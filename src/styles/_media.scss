@@ -1,3 +1,5 @@
+@use "./variables" as *;
+
 .note__content {
   video,
   audio {
@@ -64,7 +66,7 @@
 }
 
 // Адаптив: на мобильных отключаем обтекание
-@media (max-width: 640px) {
+@media (max-width: $bp-mobile) {
   .note__content img.embed-wrap-left,
   .note__content img.embed-wrap-right {
     float: none;

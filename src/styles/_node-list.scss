@@ -56,9 +56,24 @@
     color: var(--accent);
   }
 
+  &__fav {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
   &__tags {
     font-size: 0.85rem;
     color: var(--text-muted);
+  }
+
+  &__tag-link {
+    color: var(--text-muted);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent);
+      text-decoration: none;
+    }
   }
 
   &__count {
@@ -107,15 +122,5 @@
   &__lock {
     color: currentColor;
     flex-shrink: 0;
-  }
-}
-
-.node-list__tag-link {
-  color: var(--text-muted);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--accent);
-    text-decoration: none;
   }
 }

@@ -1,3 +1,5 @@
+@use "./variables" as *;
+
 .note-nav {
   display: flex;
   justify-content: space-between;
@@ -59,7 +61,7 @@
     align-items: center;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: $bp-mobile) {
     &__text {
       display: none;
     }

@@ -3,6 +3,8 @@ import path from "path";
 import { visit } from "unist-util-visit";
 import type { Root, Image } from "mdast";
 import type { Plugin } from "unified";
+import { memoize } from "./cache";
+import { proxifyGithubRelease } from "./external";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -23,7 +25,7 @@ function kindByExt(ext: string): MediaKind | null {
 	return null;
 }
 
-export function buildAssetIndex(): Map<string, string> {
+export const buildAssetIndex = memoize<Map<string, string>>(() => {
 	const index = new Map<string, string>();
 
 	function walk(dir: string, rel: string) {
@@ -48,7 +50,7 @@ export function buildAssetIndex(): Map<string, string> {
 
 	walk(CONTENT_DIR, "");
 	return index;
-}
+});
 
 const EMBED_RE = /!\[\[([^\]]+)\]\]/g;
 
@@ -185,10 +187,11 @@ export const remarkAssets: Plugin<[AssetsOptions], Root> = (options) => {
 					let ext = "";
 					try {
 						ext = path.extname(new URL(file).pathname).toLowerCase();
-					} catch { }
-					const isDrive = /drive\.google\.com/i.test(file);
-					kind = kindByExt(ext) ?? (isDrive ? "image" : "image");
-					src = convertGoogleDriveUrl(file, kind);
+					} catch {
+						// ignore
+					}
+					kind = kindByExt(ext) ?? "image";
+					src = proxifyGithubRelease(convertGoogleDriveUrl(file, kind));
 				} else {
 					const ext = path.extname(file).toLowerCase();
 					kind = kindByExt(ext);

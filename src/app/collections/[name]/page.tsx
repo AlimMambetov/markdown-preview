@@ -1,12 +1,17 @@
 import { getAllNotes } from "@/lib/notes";
-import { getTree, type DirNode } from "@/lib/tree";
-import { NodeList } from "@/components/NodeList";
+import {
+	getTree,
+	isVisibleInChildren,
+	type DirNode,
+	type TreeNode,
+} from "@/lib/tree";
+import { NodeList } from "@/components/lists";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileText, Lock } from "lucide-react";
 
 function findBookRoot(name: string): DirNode | null {
-	function walk(nodes: ReturnType<typeof getTree>): DirNode | null {
+	function walk(nodes: TreeNode[]): DirNode | null {
 		for (const n of nodes) {
 			if (n.type === "dir") {
 				if (n.isCollectionRoot && n.collection === name) return n;
@@ -27,7 +32,7 @@ export async function generateStaticParams() {
 			collections.add(n.collection);
 	}
 
-	function collectBookNames(nodes: ReturnType<typeof getTree>) {
+	function collectBookNames(nodes: TreeNode[]) {
 		for (const n of nodes) {
 			if (n.type === "dir") {
 				if (n.isCollectionRoot && n.collection) {
@@ -54,7 +59,9 @@ export default async function CollectionPage({
 
 	if (bookRoot) {
 		const children = bookRoot.children.filter(
-			(c) => !(c.type === "file" && c.name === "index.md")
+			(c) =>
+				!(c.type === "file" && c.name === "index.md") &&
+				isVisibleInChildren(c)
 		);
 
 		return (

@@ -3,11 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FileText, Folder, Lock, Star, Trash2 } from "lucide-react";
-import {
-	clearFavorites,
-	getFavorites,
-	subscribeFavorites,
-} from "@/lib/favorites";
+import { clearFavorites } from "@/lib/favorites";
+import { useFavoriteSlugs } from "@/hooks";
 
 type FavItem = {
 	slug: string;
@@ -18,25 +15,22 @@ type FavItem = {
 };
 
 export default function FavoritesPage() {
-	const [slugs, setSlugs] = useState<string[]>([]);
+	const favs = useFavoriteSlugs();
+	const slugs = Array.from(favs);
+	const key = slugs.join(",");
+
 	const [items, setItems] = useState<FavItem[]>([]);
 	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
-		const update = () => setSlugs(getFavorites());
-		update();
-		return subscribeFavorites(update);
-	}, []);
-
-	useEffect(() => {
 		let cancelled = false;
-		if (slugs.length === 0) {
+		if (!key) {
 			setItems([]);
 			setLoading(false);
 			return;
 		}
 		setLoading(true);
-		fetch(`/api/favorites?slugs=${encodeURIComponent(slugs.join(","))}`)
+		fetch(`/api/favorites?slugs=${encodeURIComponent(key)}`)
 			.then((r) => r.json())
 			.then((json) => {
 				if (cancelled) return;
@@ -51,7 +45,7 @@ export default function FavoritesPage() {
 		return () => {
 			cancelled = true;
 		};
-	}, [slugs]);
+	}, [key]);
 
 	return (
 		<main className="container">

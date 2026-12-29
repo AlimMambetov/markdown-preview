@@ -1,4 +1,5 @@
 const STORAGE_KEY = "sidebar-tree-open";
+export const TREE_STATE_EVENT = "sidebartreechange";
 
 function readMap(): Record<string, boolean> {
 	if (typeof window === "undefined") return {};
@@ -31,4 +32,11 @@ export function setTreeOpen(slug: string, open: boolean) {
 	const map = readMap();
 	map[slug] = open;
 	writeMap(map);
+	if (typeof window !== "undefined") {
+		window.dispatchEvent(new Event(TREE_STATE_EVENT));
+	}
+}
+
+export function getTreeState(): Record<string, boolean> {
+	return readMap();
 }

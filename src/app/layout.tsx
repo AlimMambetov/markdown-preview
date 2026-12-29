@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.scss";
-import { SiteHeader } from "@/components/SiteHeader";
-import { ThemeScript } from "@/components/ThemeScript";
-import { WideScript } from "@/components/WideScript";
-import { ImageLightbox } from "@/components/ImageLightbox";
-import { Sidebar } from "@/components/Sidebar";
-import { PageTransition } from "@/components/PageTransition";
-import { CodeCopy } from "@/components/CodeCopy";
-import { AppPreloader } from "@/components/AppPreloader";
+import { SiteHeader } from "@/components/navigation";
+import { ThemeScript, WideScript } from "@/scripts";
+import { ImageLightbox, PageTransition, CodeCopy } from "@/components/note";
+import { Sidebar } from "@/components/sidebar";
+import { AppPreloader } from "@/components/ui";
 import { getTree, filterVisibleTree } from "@/lib/tree";
 
 export const metadata: Metadata = {

@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
-import matter from "gray-matter";
+import { readFrontmatter } from "@/lib/frontmatter";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -25,15 +25,6 @@ const MIME: Record<string, string> = {
 	".aac": "audio/aac",
 	".pdf": "application/pdf",
 };
-
-function readFrontmatter(fullPath: string): Record<string, any> {
-	try {
-		const raw = fs.readFileSync(fullPath, "utf8");
-		return matter(raw).data ?? {};
-	} catch {
-		return {};
-	}
-}
 
 function isLockedPath(rel: string): boolean {
 	const parts = rel.split("/").filter(Boolean);

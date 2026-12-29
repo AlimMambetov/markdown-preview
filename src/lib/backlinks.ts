@@ -1,10 +1,10 @@
 import fs from "fs";
 import path from "path";
 import { getAllNotes, type NoteMeta } from "./notes";
+import { isPublicNote } from "./visibility";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
-// [[target]] / [[target|alias]] / [[target#anchor]] — но не ![[...]]
 const WIKI_LINK_RE = /(?<!!)\[\[([^\]]+)\]\]/g;
 
 function readRaw(slug: string): string {
@@ -19,7 +19,6 @@ function readRaw(slug: string): string {
 }
 
 function extractLinks(raw: string): string[] {
-	// убираем frontmatter
 	const m = raw.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/);
 	const body = m ? raw.slice(m[0].length) : raw;
 
@@ -42,19 +41,11 @@ export type Backlink = {
 	note: NoteMeta;
 };
 
-/**
- * Возвращает список заметок, которые ссылаются на `slug`.
- * Исключаются locked / password / visible:false (и как источники, и как цели).
- */
 export function getBacklinks(slug: string): Backlink[] {
-	const all = getAllNotes().filter(
-		(n) => !n.locked && !n.password && n.visible !== false
-	);
+	const all = getAllNotes().filter(isPublicNote);
 
 	const targetSet = new Set<string>();
-	const bySlug = new Map<string, NoteMeta>();
 	for (const n of all) {
-		bySlug.set(n.slug, n);
 		targetSet.add(n.slug);
 	}
 
@@ -63,7 +54,7 @@ export function getBacklinks(slug: string): Backlink[] {
 	const result: Backlink[] = [];
 
 	for (const note of all) {
-		if (note.slug === slug) continue; // не считаем само-ссылки
+		if (note.slug === slug) continue;
 
 		const raw = readRaw(note.slug);
 		const links = extractLinks(raw);

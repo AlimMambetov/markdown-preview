@@ -1,3 +1,7 @@
+$bp-mobile: 640px;
+$bp-pinned: 1100px;
+$bp-wide: 1380px;
+
 :root,
 :root[data-theme="light"] {
   --bg: #ffffff;
@@ -6,6 +10,8 @@
   --text-muted: #6a737d;
   --border: #e1e4e8;
   --accent: #0969da;
+  --danger: #d1242f;
+  --success: #1a7f37;
   --code-bg: #f6f8fa;
   --code-text: #1a1a1a;
   --code-comment: #6a737d;
@@ -26,6 +32,8 @@
   --text-muted: #7f848e;
   --border: #3a3f4b;
   --accent: #61afef;
+  --danger: #f85149;
+  --success: #3fb950;
   --code-bg: #282c34;
   --code-text: #abb2bf;
   --code-comment: #5c6370;

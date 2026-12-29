@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getAllNotes, type NoteMeta } from "./notes";
+import { isPublicNote } from "./visibility";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -85,9 +86,7 @@ export function searchNotes(rawQuery: string): SearchHit[] {
 	const q = rawQuery.trim();
 	if (!q || q.length < 2) return [];
 
-	const notes = getAllNotes().filter(
-		(n) => !n.locked && !n.password && n.visible !== false
-	);
+	const notes = getAllNotes().filter(isPublicNote);
 
 	const hits: SearchHit[] = [];
 

@@ -1,8 +1,13 @@
 import fs from "fs";
 import path from "path";
-import matter from "gray-matter";
-import { formatDateOnly, formatDateTime, formatTimeOnly } from "./date";
+import { formatDateOnly, formatTimeOnly } from "./date";
 import { resolveCover, type CoverSet } from "./cover";
+import {
+	readFrontmatter,
+	parseAuthors,
+	parseTags,
+	parseUpdated,
+} from "./frontmatter";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -131,55 +136,6 @@ function inheritFlagsForFile(
 		ownPassword: own.password,
 		isUnderscore: own.isUnderscore,
 	};
-}
-
-function readFrontmatter(fullPath: string): Record<string, any> {
-	try {
-		const raw = fs.readFileSync(fullPath, "utf8");
-		return matter(raw).data ?? {};
-	} catch {
-		return {};
-	}
-}
-
-function parseAuthors(raw: unknown): string[] {
-	if (typeof raw === "string") {
-		const s = raw.trim();
-		if (!s) return [];
-		return s.split(",").map((a) => a.trim()).filter(Boolean);
-	}
-	if (Array.isArray(raw)) {
-		return raw.map((a) => String(a).trim()).filter(Boolean);
-	}
-	return [];
-}
-
-function parseTags(raw: unknown): string[] {
-	if (Array.isArray(raw)) {
-		return raw.map((t) => String(t).trim()).filter(Boolean);
-	}
-	if (typeof raw === "string") {
-		return raw.split(",").map((t) => t.trim()).filter(Boolean);
-	}
-	return [];
-}
-
-function parseUpdated(
-	data: Record<string, any>,
-	fullPath: string
-): string | undefined {
-	const raw = data.updated;
-	if (raw === undefined) return undefined;
-	if (raw === true) {
-		try {
-			const st = fs.statSync(fullPath);
-			return formatDateTime(st.mtime);
-		} catch {
-			return undefined;
-		}
-	}
-	if (raw === false) return undefined;
-	return formatDateTime(raw);
 }
 
 const DEFAULT_FLAGS: AccessFlags = {

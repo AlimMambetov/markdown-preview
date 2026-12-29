@@ -1,6 +1,7 @@
-const STORAGE_KEY = "wide-mode";
-const EVENT = "widemodechange";
 import { WIDE_MIN } from "@/config/site";
+
+const STORAGE_KEY = "wide-mode";
+export const WIDE_EVENT = "widemodechange";
 
 export function isWideAvailable(): boolean {
 	if (typeof window === "undefined") return false;
@@ -16,7 +17,7 @@ export function applyWideMode(wide: boolean) {
 	if (typeof window === "undefined") return;
 	localStorage.setItem(STORAGE_KEY, String(wide));
 	document.documentElement.dataset.wide = wide ? "true" : "false";
-	window.dispatchEvent(new Event(EVENT));
+	window.dispatchEvent(new Event(WIDE_EVENT));
 }
 
 export function initWideMode() {
@@ -25,6 +26,6 @@ export function initWideMode() {
 }
 
 export function onWideModeChange(cb: () => void) {
-	window.addEventListener(EVENT, cb);
-	return () => window.removeEventListener(EVENT, cb);
+	window.addEventListener(WIDE_EVENT, cb);
+	return () => window.removeEventListener(WIDE_EVENT, cb);
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Hash, Home, Library, Search } from "lucide-react";
-import { FavoritesLink } from "./FavoritesLink";
+import { FavoritesLink } from "@/components/favorites";
 
 type NavItem = {
 	href: string;

@@ -8,7 +8,7 @@ import {
 	Ellipsis,
 	X,
 } from "lucide-react";
-import { FavButton } from "./FavButton";
+import { FavButton } from "@/components/favorites";
 
 type Action = {
 	key: string;

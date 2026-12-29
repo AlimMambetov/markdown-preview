@@ -5,7 +5,7 @@ import {
 	isVisibleInList,
 	type TreeNode,
 } from "@/lib/tree";
-import { FavStar } from "./FavStar";
+import { FavStar } from "@/components/favorites";
 
 function visibleChildrenCount(node: TreeNode): number {
 	if (node.type !== "dir") return 0;

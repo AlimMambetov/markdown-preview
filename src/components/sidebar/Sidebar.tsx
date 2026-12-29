@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SidebarTree } from "./SidebarTree";
-import { ThemeToggle } from "./ThemeToggle";
-import { WideToggle } from "./WideToggle";
-import { FavoritesSection } from "./FavoritesSection";
+import { ThemeToggle, WideToggle } from "@/components/controls";
+import { FavoritesSection } from "@/components/favorites";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
-import { PINNED_MIN, WIDE_MIN } from "@/config/site";
+import { PINNED_MIN } from "@/config/site";
 import type { TreeNode } from "@/lib/tree";
 
 export function Sidebar({

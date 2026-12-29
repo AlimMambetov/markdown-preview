@@ -2,9 +2,10 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { parseNavLink, type NavLink } from "./nav";
-import { formatDateOnly, formatDateTime, formatTimeOnly } from "./date";
+import { formatDateOnly, formatTimeOnly } from "./date";
 import { resolveCover, type CoverSet } from "./cover";
 import { memoize } from "./cache";
+import { parseAuthors, parseTags, parseUpdated } from "./frontmatter";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -35,46 +36,6 @@ export type Note = {
 	meta: NoteMeta;
 	content: string;
 };
-
-function parseUpdated(
-	data: Record<string, any>,
-	fullPath: string
-): string | undefined {
-	const raw = data.updated;
-	if (raw === undefined) return undefined;
-	if (raw === true) {
-		try {
-			const st = fs.statSync(fullPath);
-			return formatDateTime(st.mtime);
-		} catch {
-			return undefined;
-		}
-	}
-	if (raw === false) return undefined;
-	return formatDateTime(raw);
-}
-
-function parseAuthors(raw: unknown): string[] {
-	if (typeof raw === "string") {
-		const s = raw.trim();
-		if (!s) return [];
-		return s.split(",").map((a) => a.trim()).filter(Boolean);
-	}
-	if (Array.isArray(raw)) {
-		return raw.map((a) => String(a).trim()).filter(Boolean);
-	}
-	return [];
-}
-
-function parseTags(raw: unknown): string[] {
-	if (Array.isArray(raw)) {
-		return raw.map((t) => String(t).trim()).filter(Boolean);
-	}
-	if (typeof raw === "string") {
-		return raw.split(",").map((t) => t.trim()).filter(Boolean);
-	}
-	return [];
-}
 
 function resolveCollection(
 	slug: string,

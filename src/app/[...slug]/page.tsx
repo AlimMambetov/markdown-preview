@@ -12,13 +12,11 @@ import { getBacklinks } from "@/lib/backlinks";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { User } from "lucide-react";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { NodeList } from "@/components/NodeList";
-import { NoteNavigation } from "@/components/NoteNavigation";
-import { Backlinks } from "@/components/Backlinks";
-import { NoteActions } from "@/components/NoteActions";
-import { ScrollToTop } from "@/components/ScrollToTop";
-import { PasswordGate } from "@/components/PasswordGate";
+import { Breadcrumbs, NoteNavigation } from "@/components/navigation";
+import { NodeList } from "@/components/lists";
+import { Backlinks } from "@/components/note";
+import { NoteActions, ScrollToTop } from "@/components/actions";
+import { PasswordGate } from "@/components/ui";
 
 export async function generateStaticParams() {
 	const now = Date.now();
@@ -75,7 +73,6 @@ export default async function CatchAllPage({
 	const crumbs = getBreadcrumbs(slugStr);
 	const collectionNav = buildCollectionNav();
 
-	// ---------- Папка ----------
 	if (node.type === "dir") {
 		const indexFile = node.children.find(
 			(c) => c.type === "file" && c.name === "index.md"
@@ -207,7 +204,6 @@ export default async function CatchAllPage({
 		);
 	}
 
-	// ---------- Файл ----------
 	const note = getNote(node.slug);
 	if (!note) notFound();
 

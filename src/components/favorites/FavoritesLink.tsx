@@ -3,20 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Star } from "lucide-react";
-import { useEffect, useState } from "react";
-import { getFavorites, subscribeFavorites } from "@/lib/favorites";
+import { FAVORITES_EVENT, getFavorites } from "@/lib/favorites";
+import { useStorageValue } from "@/hooks";
 
 export function FavoritesLink() {
 	const pathname = usePathname();
-	const [count, setCount] = useState(0);
+	const list = useStorageValue<string[]>({
+		read: () => getFavorites(),
+		event: FAVORITES_EVENT,
+	});
+	const count = list.length;
 
-	useEffect(() => {
-		const update = () => setCount(getFavorites().length);
-		update();
-		return subscribeFavorites(update);
-	}, []);
-
-	const active = pathname === "/favorites" || pathname?.startsWith("/favorites/");
+	const active =
+		pathname === "/favorites" || pathname?.startsWith("/favorites/");
 
 	return (
 		<Link

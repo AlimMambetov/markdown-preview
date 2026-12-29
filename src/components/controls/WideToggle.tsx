@@ -7,43 +7,41 @@ import {
 	getStoredWideMode,
 	initWideMode,
 	isWideAvailable,
-	onWideModeChange,
+	WIDE_EVENT,
 } from "@/lib/wideMode";
+import { useStorageValue } from "@/hooks";
 
 export function WideToggle() {
-	const [wide, setWide] = useState(false);
 	const [available, setAvailable] = useState(true);
 	const [mounted, setMounted] = useState(false);
+	const wide = useStorageValue<boolean>({
+		read: () => getStoredWideMode(),
+		event: WIDE_EVENT,
+	});
 
 	useEffect(() => {
 		const update = () => {
 			const ok = isWideAvailable();
 			setAvailable(ok);
 			if (!ok) {
-				// wide недоступен — принудительно выключаем (data-wide=false)
 				document.documentElement.dataset.wide = "false";
 			} else {
 				initWideMode();
-				setWide(getStoredWideMode());
 			}
 		};
 
 		update();
 		window.addEventListener("resize", update);
-		const off = onWideModeChange(() => setWide(getStoredWideMode()));
 		setMounted(true);
 
 		return () => {
 			window.removeEventListener("resize", update);
-			off();
 		};
 	}, []);
 
 	const toggle = () => {
 		if (!isWideAvailable()) return;
-		const next = !wide;
-		setWide(next);
-		applyWideMode(next);
+		applyWideMode(!wide);
 	};
 
 	if (!available) return null;
@@ -58,7 +56,11 @@ export function WideToggle() {
 			title={wide ? "Обычная ширина" : "Широкий режим"}
 		>
 			{mounted ? (
-				wide ? <Minimize2 size={16} /> : <Maximize2 size={16} />
+				wide ? (
+					<Minimize2 size={16} />
+				) : (
+					<Maximize2 size={16} />
+				)
 			) : (
 				<Maximize2 size={16} />
 			)}

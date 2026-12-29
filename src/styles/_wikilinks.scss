@@ -1,3 +1,5 @@
+@use "./variables" as *;
+
 .wikilink {
   color: var(--accent);
   text-decoration: none;
@@ -16,13 +18,9 @@
     color: var(--text-muted);
   }
 
-  &--password {
-    // замок перед текстом
-  }
-
   &--missing {
-    color: #d1242f;
-    border-bottom-color: #d1242f;
+    color: var(--danger);
+    border-bottom-color: var(--danger);
 
     &::after {
       content: " ✎";

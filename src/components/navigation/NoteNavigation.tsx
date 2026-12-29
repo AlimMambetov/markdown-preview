@@ -7,9 +7,7 @@ import type { NavLink } from "@/lib/nav";
 
 function hasVerticalScroll(): boolean {
 	if (typeof window === "undefined") return false;
-	return (
-		document.documentElement.scrollHeight > window.innerHeight + 1
-	);
+	return document.documentElement.scrollHeight > window.innerHeight + 1;
 }
 
 export function NoteNavigation({
@@ -33,7 +31,6 @@ export function NoteNavigation({
 		update();
 		window.addEventListener("resize", update);
 
-		// следим за изменением контента (страница могла догрузить картинки и т.п.)
 		const ro = new ResizeObserver(update);
 		ro.observe(document.body);
 
@@ -45,7 +42,6 @@ export function NoteNavigation({
 
 	if (!prev && !next && order === undefined) return null;
 
-	// верхняя навигация скрывается, если скролла нет
 	if (variant === "header" && !show) return null;
 
 	return (

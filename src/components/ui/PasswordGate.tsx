@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Lock, ArrowRight, FileText, Link2, User } from "lucide-react";
-import { NoteNavigation } from "@/components/NoteNavigation";
-import { NoteActions } from "@/components/NoteActions";
-import { ScrollToTop } from "@/components/ScrollToTop";
-import { Loader } from "@/components/Loader";
+import { NoteNavigation } from "@/components/navigation";
+import { NoteActions, ScrollToTop } from "@/components/actions";
+import { Loader } from "@/components/ui";
 import type { NavLink } from "@/lib/nav";
 
 type BacklinkItem = {

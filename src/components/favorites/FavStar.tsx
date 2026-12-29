@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
-import { isFavorite, toggleFavorite, subscribeFavorites } from "@/lib/favorites";
+import {
+	FAVORITES_EVENT,
+	getFavorites,
+	toggleFavorite,
+} from "@/lib/favorites";
+import { useStorageValue } from "@/hooks";
 
 export function FavStar({
 	slug,
@@ -11,26 +15,11 @@ export function FavStar({
 	slug: string;
 	className?: string;
 }) {
-	const [active, setActive] = useState(false);
-	const [mounted, setMounted] = useState(false);
-
-	useEffect(() => {
-		const update = () => setActive(isFavorite(slug));
-		update();
-		setMounted(true);
-		return subscribeFavorites(update);
-	}, [slug]);
-
-	if (!mounted) {
-		return (
-			<span
-				className={`fav-star${className ? " " + className : ""}`}
-				aria-hidden="true"
-			>
-				<Star size={14} />
-			</span>
-		);
-	}
+	const list = useStorageValue<string[]>({
+		read: () => getFavorites(),
+		event: FAVORITES_EVENT,
+	});
+	const active = list.includes(slug);
 
 	return (
 		<button
@@ -39,8 +28,7 @@ export function FavStar({
 			onClick={(e) => {
 				e.preventDefault();
 				e.stopPropagation();
-				const added = toggleFavorite(slug);
-				setActive(added);
+				toggleFavorite(slug);
 			}}
 			aria-label={active ? "Убрать из избранного" : "В избранное"}
 			aria-pressed={active}

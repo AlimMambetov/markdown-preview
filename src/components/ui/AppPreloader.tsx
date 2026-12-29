@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader } from "./Loader";
+import { Loader } from "@/components/ui";
 
 const MIN_SHOW = 400; // мс
 const FADE = 200; // мс

@@ -1,5 +1,5 @@
 const STORAGE_KEY = "favs";
-const EVENT = "favchange";
+export const FAVORITES_EVENT = "favchange";
 
 function safeGet(): string[] {
 	if (typeof window === "undefined") return [];
@@ -44,7 +44,7 @@ export function toggleFavorite(slug: string): boolean {
 	}
 	safeSet(next);
 	if (typeof window !== "undefined") {
-		window.dispatchEvent(new Event(EVENT));
+		window.dispatchEvent(new Event(FAVORITES_EVENT));
 	}
 	return added;
 }
@@ -52,17 +52,17 @@ export function toggleFavorite(slug: string): boolean {
 export function clearFavorites() {
 	safeSet([]);
 	if (typeof window !== "undefined") {
-		window.dispatchEvent(new Event(EVENT));
+		window.dispatchEvent(new Event(FAVORITES_EVENT));
 	}
 }
 
 export function subscribeFavorites(cb: () => void): () => void {
 	if (typeof window === "undefined") return () => { };
 	const onChange = () => cb();
-	window.addEventListener(EVENT, onChange);
+	window.addEventListener(FAVORITES_EVENT, onChange);
 	window.addEventListener("storage", onChange);
 	return () => {
-		window.removeEventListener(EVENT, onChange);
+		window.removeEventListener(FAVORITES_EVENT, onChange);
 		window.removeEventListener("storage", onChange);
 	};
 }

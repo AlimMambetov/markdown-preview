@@ -1,6 +1,7 @@
 export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "theme";
+export const THEME_EVENT = "themechange";
 
 export function getStoredTheme(): Theme | null {
 	if (typeof window === "undefined") return null;

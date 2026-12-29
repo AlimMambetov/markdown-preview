@@ -1,5 +1,5 @@
 import { getTree } from "@/lib/tree";
-import { NodeList } from "@/components/NodeList";
+import { NodeList } from "@/components/lists";
 
 export default function Home() {
   const tree = getTree();

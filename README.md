@@ -18,35 +18,19 @@ Next.js-сайт, который читает Markdown-заметки из vault
 
 ## Структура проекта
 
-- `content/` — vault Obsidian, единственный источник контента
-  - `_assets/` — вложения по умолчанию (скрыта из списков/дерева/поиска)
-  - `book/` — пример книги: `index.md` (корень, `collection`), `glava-1/`, `glava-2/`, `glava-3/`
-  - `features/`, `getting-started/`, `hidden/`, `markdown/`, `media/`, `navigation/`
-  - `test.md`, медиа и PDF в корне
-- `src/app/`
-  - `[...slug]/page.tsx` — catch-all: файлы и папки (с `NoteNavigation` для папок и файлов)
-  - `api/assets/[...path]/route.ts` — раздача локальных медиа и PDF
-  - `api/note-content/route.ts` — отдаёт HTML защищённой страницы после проверки пароля
-  - `api/favorites/route.ts` — резолвит slug'и избранного в метаданные (`title`, `type`, `description`, `password`)
-  - `collections/page.tsx`, `collections/[name]/page.tsx` — подборки (книжные — деревом, плоские — списком)
-  - `favorites/page.tsx` — список избранного
-  - `tags/page.tsx`, `tags/[tag]/page.tsx` — теги
-  - `search/page.tsx` — поиск
-  - `globals.scss` — точка входа стилей (@use партиалов)
-  - `layout.tsx` — ThemeScript + WideScript + AppPreloader + Sidebar + SiteHeader + PageTransition + ImageLightbox + CodeCopy
-  - `not-found.tsx` — 404
-  - `page.tsx` — главная (корневое дерево)
-- `src/config/`
-  - `site.ts` — `SITE` (name, description, lang, contentWidth, wideContentWidth, sidebarWidth), `PINNED_MIN`, `WIDE_MIN`
-- `src/components/`
-  - `AppPreloader.tsx`, `Backlinks.tsx`, `Breadcrumbs.tsx`, `CodeCopy.tsx`, `FavButton.tsx`, `FavoritesLink.tsx`, `FavoritesSection.tsx`, `FavStar.tsx`, `ImageLightbox.tsx`, `Loader.tsx`, `NodeList.tsx`, `NoteActions.tsx`, `NoteNavigation.tsx`, `PageTransition.tsx`, `PasswordGate.tsx`, `ScrollToTop.tsx`, `SearchInput.tsx`, `Sidebar.tsx`, `SidebarTree.tsx`, `SiteHeader.tsx`, `TagFilter.tsx`, `ThemeScript.tsx`, `ThemeToggle.tsx`, `WideScript.tsx`, `WideToggle.tsx`
-- `src/lib/`
-  - `access.ts`, `assets.ts`, `backlinks.ts`, `cache.ts`, `callouts.ts`, `collectionNav.ts`, `cover.ts`, `date.ts`, `favorites.ts`, `markdown.ts`, `nav.ts`, `notes.ts`, `scrollLock.ts`, `search.ts`, `tags.ts`, `theme.ts`, `tree.ts`, `useFavorites.ts`, `wideMode.ts`, `wikilinks.ts`
-- `src/styles/`
-  - `_variables.scss`, `_base.scss`, `_header.scss`, `_breadcrumbs.scss`, `_node-list.scss`, `_note.scss`, `_wikilinks.scss`, `_not-found.scss`, `_lightbox.scss`, `_media.scss`, `_note-nav.scss`, `_sidebar.scss`, `_tags.scss`, `_search.scss`, `_callouts.scss`, `_backlinks.scss`, `_actions.scss`, `_code.scss`, `_password-gate.scss`, `_loader.scss`, `_transition.scss`, `_scrollbar.scss`
-- `public/` — статика
-- `OPTIONS.md` — справочник по опциям frontmatter и правилам
-- `next.config.ts`, `package.json`, `tsconfig.json`, `.gitattributes`
+Подробное дерево файлов и назначение модулей — в [`STRUCTURE.md`](./STRUCTURE.md).
+
+Кратко:
+
+- `content/` — vault Obsidian: заметки, папки, `_assets/`, `book/` (пример книги), `test.md`.
+- `src/app/` — App Router: страницы, API-роуты, `layout.tsx`, `globals.scss`.
+- `src/components/` — UI, разбит на папки (`actions`, `controls`, `favorites`, `lists`, `navigation`, `note`, `sidebar`, `ui`), в каждой `index.ts`.
+- `src/hooks/` — `useStorageValue`, `useFavorites`.
+- `src/scripts/` — `ThemeScript`, `WideScript` (ранняя установка темы/wide без FOUC).
+- `src/lib/` — серверная и общая логика: `notes`, `tree`, `markdown`, `assets`, `collectionNav`, `backlinks`, `search`, `tags`, `access`, `cover`, `external`, `frontmatter`, `visibility`, `favorites`, `sidebarTreeState`, `theme`, `wideMode`, `date`, `cache`, `nav`, `scrollLock`, `callouts`, `wikilinks`.
+- `src/config/site.ts` — `SITE`, `PINNED_MIN`, `WIDE_MIN`.
+- `src/styles/` — SCSS-партиалы, точка входа — `src/app/globals.scss`.
+- `OPTIONS.md` — опции frontmatter; `STRUCTURE.md` — подробная структура.
 
 ## Возможности
 
@@ -80,6 +64,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - `![[image.png]]`, `![[image.png|200]]`, `![[image.png|200x100]]`, `wrap-left`/`wrap-right`, `gap-N`.
 - `![[video.mp4]]`, `![[video.mp4|480]]`, `![[audio.mp3]]`, `![[doc.pdf]]` (iframe).
 - Внешние URL и Google Drive (картинки → `lh3`, PDF → `/preview`, видео/аудио → `drive.usercontent.google.com`).
+- GitHub Releases (`github.com/.../releases/download/...`) проксируются через `/api/release-proxy/[token]` (base64url-токен), поддерживают `Range` и корректный MIME.
 - `![[nonexistent.png]]` → *[вложение не найдено: ...]*
 - Поиск локальных файлов: явный путь → относительно заметки (`_assets`/`_resources` предков) → глобальный индекс.
 - Раздача через `/api/assets/[...path]`: MIME, path traversal protection, проверка `locked` у папок-предков.
@@ -104,9 +89,9 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - В шапке сайдбара: слева — тема и wide, по центру «Дерево», справа `✕`.
 - Сверху дерева — секция «Избранное» со счётчиком и ссылкой на `/favorites`.
 - В дереве скрыты `visible: false`, `locked`, `_`; `password`-файлы видны с иконкой замка; у избранных — звёздочка.
+- Состояние раскрытия папок сохраняется в `localStorage` (`sidebar-tree-open`); по умолчанию раскрыты папки верхнего уровня, вложенные свёрнуты.
 - Верхняя шапка: «Главная», «Подборки», «Теги», «Поиск», «Избранное» (иконки lucide), ширина синхронизирована с `.container` (820 / 1100 при wide).
 - Активная ссылка: цвет `--accent` + фон `--bg-soft` + рамка `--border`; при наведении — только цвет.
-- Состояние раскрытия папок в дереве сохраняется в `localStorage` (`sidebar-tree-open`); по умолчанию раскрыты папки верхнего уровня, вложенные свёрнуты.
 
 ### Широкий режим (wide)
 
@@ -142,7 +127,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
   - плоская: все заметки по `order` → `title`, `password` исключаются;
   - ручные `prev`/`next` всегда сильнее авто-навигации.
 - `/collections` — список подборок с количеством заметок.
-- `/collections/[name]`: книжная — дерево корневой папки через `NodeList` (главы); плоская — плоский список заметок.
+- `/collections/[name]`: книжная — дерево корневой папки через `NodeList` (главы, с фильтром видимости); плоская — плоский список заметок.
 - Бейдж в списках кликабельный; в шапке заметки/папки — «Подборка: Название».
 
 ### Теги
@@ -177,11 +162,12 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - `user-select: none` на UI-хроме; `user-select: text` на `.note__content` и полях ввода.
 - В `_base.scss`: `img, video, audio { user-select: none; }`; `-webkit-tap-highlight-color: transparent`.
 - Счётчик «эл.» у папок — только видимые (без `index.md`, `visible: false`, `locked`, `password`, `_`).
-- Стили разбиты на партиалы в `src/styles/`.
+- Стили разбиты на партиалы в `src/styles/`; hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)` (не залипают на тач-устройствах).
+- Брейкпоинты и цвета `--danger`/`--success` вынесены в `_variables.scss`.
 
 ### Производительность
 
-- `memoize` (в `src/lib/cache.ts`): `getAllNotes`, `buildCollectionNav`, `buildImageIndex` кэшируются в prod, в dev — без кэша.
+- `memoize` (в `src/lib/cache.ts`): `getAllNotes`, `buildCollectionNav`, `buildImageIndex`, `buildAssetIndex` кэшируются в prod, в dev — без кэша.
 - `generateStaticParams` исключает `locked`/`password`/`expires`.
 
 ### Git LFS
@@ -212,7 +198,7 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 
 ## Известные особенности
 
-- `getTree` не мемоизирована (пересобирается при каждом вызове); `getAllNotes`, `buildCollectionNav`, `buildImageIndex` — мемоизированы.
+- `getTree` не мемоизирована (пересобирается при каждом вызове); `getAllNotes`, `buildCollectionNav`, `buildImageIndex`, `buildAssetIndex` — мемоизированы.
 - `getBreadcrumbs` вызывает `findNode` на сегмент пути.
 - `updated: true` использует `mtime` (при чистом клоне/докере одинаковое время).
 - Клиентские компоненты не импортируют значения из `src/lib/tree.ts` (`fs`) — только `import type` / `filterVisibleTree`.
@@ -231,4 +217,12 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - Избранное читается только на клиенте (localStorage), синхронизация через `favchange`/`storage`; SSR-рендер звёздочек — нейтральный (`mounted`-паттерн).
 - `/api/favorites` резолвит slug'и через `findNode` и пропускает `locked`/`visible: false`.
 - `FavStar` — клиентский островок, чтобы `NodeList` оставался серверным.
-- `SidebarTree` хранит раскрытие папок в `localStorage` (`sidebar-tree-open`) через `src/lib/sidebarTreeState.ts`; после гидрации применяется сохранённое состояние.
+- `src/lib/frontmatter.ts` — общие `parseAuthors`, `parseTags`, `parseUpdated`, `readFrontmatter` (используются `notes.ts`, `tree.ts`, `api/assets`).
+- `src/lib/visibility.ts` — общие `isPublicNote`/`isPublicNode` (используются `collectionNav`, `tags`, `backlinks`, `search`).
+- `src/lib/external.ts` — `proxifyGithubRelease` (оборачивает ссылки GitHub Releases в `/api/release-proxy/<base64url>`); используется в `markdown.ts` и `assets.ts`.
+- `api/release-proxy/[token]/route.ts` — принимает base64url-токен с URL GitHub-релиза, следует за редиректом, поддерживает `Range`, выставляет MIME по расширению.
+- `src/scripts/` — `ThemeScript`/`WideScript` (клиентские инжекторы через `useServerInsertedHTML`), `lib/` остаётся без `"use client"`.
+- `src/hooks/` — `useStorageValue` (общая подписка на localStorage + `storage`) и `useFavorites` (Set избранных).
+- `src/components/` разбит на папки (`actions`, `controls`, `favorites`, `lists`, `navigation`, `note`, `sidebar`, `ui`) с `index.ts` в каждой.
+- `SidebarTree` рендерит сохранённое состояние раскрытия только после `mounted` (избегает hydration mismatch).
+- `src/styles/_favorites.scss` — отдельный партиал для избранного; `globals.scss` подключает его.

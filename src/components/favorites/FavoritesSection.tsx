@@ -1,18 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
-import { getFavorites, subscribeFavorites } from "@/lib/favorites";
+import { FAVORITES_EVENT, getFavorites } from "@/lib/favorites";
+import { useStorageValue } from "@/hooks";
 
 export function FavoritesSection() {
-	const [count, setCount] = useState(0);
-
-	useEffect(() => {
-		const update = () => setCount(getFavorites().length);
-		update();
-		return subscribeFavorites(update);
-	}, []);
+	const list = useStorageValue<string[]>({
+		read: () => getFavorites(),
+		event: FAVORITES_EVENT,
+	});
+	const count = list.length;
 
 	return (
 		<div className="sidebar-favs">

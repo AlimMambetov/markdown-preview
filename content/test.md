@@ -25,7 +25,7 @@ author: "Мамбетов Алим"
 
 ## 3. GitHub Releases — картинка
 
-![[https://github.com/AlimMambetov/markdown-preview/releases/download/static-files/image-as.jpg]]
+![[https://github.com/AlimMambetov/markdown-preview/releases/download/static-files/image-as.png]]
 
 ## 4. Локальное видео из _assets
 

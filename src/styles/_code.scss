@@ -1,3 +1,37 @@
+@use "./variables" as *;
+
+// ============================================================
+// Базовые стили кода (перенесено из _note.scss)
+// ============================================================
+
+.note__content {
+  code {
+    font-family:
+      ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--code-bg);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+  }
+
+  pre {
+    position: relative;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-x: auto;
+
+    code {
+      background: none;
+      padding: 0;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+  }
+}
+
 // ============================================================
 // Подсветка кода (rehype-highlight / highlight.js классы)
 // ============================================================
@@ -79,10 +113,6 @@
 // Кнопка «Скопировать» у блоков кода
 // ============================================================
 
-.note__content pre {
-  position: relative;
-}
-
 .code-copy {
   position: absolute;
   top: 0.5rem;
@@ -112,16 +142,16 @@
   }
 
   &--copied {
-    color: #1a7f37;
-    border-color: #1a7f37;
+    color: var(--success);
+    border-color: var(--success);
   }
 
   svg {
     display: block;
   }
 
-  @media (max-width: 640px) {
-    opacity: 1; // на тач-устройствах всегда видна
+  @media (max-width: $bp-mobile) {
+    opacity: 1;
   }
 }
 

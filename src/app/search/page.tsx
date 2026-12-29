@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { FileText, User } from "lucide-react";
-import { SearchInput } from "@/components/SearchInput";
 import { searchNotes } from "@/lib/search";
+import { SearchInput } from "@/components/lists";
+
 
 export const metadata = {
 	title: "Поиск",

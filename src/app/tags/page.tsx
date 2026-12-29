@@ -1,4 +1,4 @@
-import { TagFilter } from "@/components/TagFilter";
+import { TagFilter } from "@/components/lists";
 import { getAllTags } from "@/lib/tags";
 
 export default function TagsPage() {
