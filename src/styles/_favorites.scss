@@ -1,5 +1,17 @@
 @use "./variables" as *;
 
+.fav-star-icon {
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease,
+    fill 0.2s ease;
+
+  &--active {
+    color: var(--fav-gold) !important;
+    transform: scale(1.08);
+  }
+}
+
 .fav-star {
   display: inline-flex;
   align-items: center;
@@ -18,14 +30,16 @@
     border-color 0.15s;
   flex: 0 0 auto;
 
-  &:hover {
-    color: var(--accent);
-    background: var(--bg);
-    border-color: var(--border);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--accent);
+      background: var(--bg);
+      border-color: var(--border);
+    }
   }
 
   &--active {
-    color: var(--accent);
+    color: var(--fav-gold);
   }
 }
 
@@ -45,9 +59,11 @@
     color 0.15s,
     border-color 0.15s;
 
-  &:hover {
-    color: var(--danger);
-    border-color: var(--danger);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
   }
 }
 
@@ -63,4 +79,22 @@
   border: 1px solid var(--border);
   font-size: 0.7rem;
   color: var(--text-muted);
+}
+
+.fav-label-swap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.fav-label-swap__item {
+  display: inline-block;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+
+  &--out {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }

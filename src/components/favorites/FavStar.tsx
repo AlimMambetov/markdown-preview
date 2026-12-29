@@ -34,7 +34,11 @@ export function FavStar({
 			aria-pressed={active}
 			title={active ? "Убрать из избранного" : "В избранное"}
 		>
-			<Star size={14} fill={active ? "currentColor" : "none"} />
+			<Star
+				size={14}
+				fill={active ? "currentColor" : "none"}
+				className={`fav-star-icon${active ? " fav-star-icon--active" : ""}`}
+			/>
 		</button>
 	);
 }

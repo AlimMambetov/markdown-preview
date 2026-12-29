@@ -1,5 +1,5 @@
 import { getAllNotes } from "@/lib/notes";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { Library } from "lucide-react";
 
 export default function CollectionsPage() {

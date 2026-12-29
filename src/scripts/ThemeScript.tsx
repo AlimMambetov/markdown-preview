@@ -2,13 +2,19 @@
 
 import { useRef } from "react";
 import { useServerInsertedHTML } from "next/navigation";
+import { SITE } from "@/config/site";
 
 const themeScript = `
 (function(){
   try {
+    var def = '${SITE.defaults.theme}';
     var t = localStorage.getItem('theme');
     if (t !== 'light' && t !== 'dark') {
-      t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (def === 'light' || def === 'dark') {
+        t = def;
+      } else {
+        t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
       localStorage.setItem('theme', t);
     }
     document.documentElement.dataset.theme = t;

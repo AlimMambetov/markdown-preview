@@ -6,7 +6,7 @@ import {
 	type TreeNode,
 } from "@/lib/tree";
 import { NodeList } from "@/components/lists";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { notFound } from "next/navigation";
 import { FileText, Lock } from "lucide-react";
 

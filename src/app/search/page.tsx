@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { FileText, User } from "lucide-react";
 import { searchNotes } from "@/lib/search";
 import { SearchInput } from "@/components/lists";

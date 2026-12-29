@@ -2,12 +2,14 @@
 
 import { useRef } from "react";
 import { useServerInsertedHTML } from "next/navigation";
-import { WIDE_MIN } from "@/config/site";
+import { SITE, WIDE_MIN } from "@/config/site";
 
 const wideScript = `
 (function(){
   try {
-    var w = localStorage.getItem('wide-mode') === 'true';
+    var def = ${SITE.defaults.wide ? "true" : "false"};
+    var stored = localStorage.getItem('wide-mode');
+    var w = stored === null ? def : stored === 'true';
     var ok = window.innerWidth >= ${WIDE_MIN};
     document.documentElement.dataset.wide = (w && ok) ? 'true' : 'false';
   } catch(e) {}

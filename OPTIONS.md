@@ -102,6 +102,7 @@ book/glava-1/znaniya.md  (без collection)            ← наследует �
   - в bottom sheet (`NoteActions`) на мобилке;
   - в карточках списков (`NodeList`) — клиентский островок `FavStar`.
 - В дереве сайдбара (`SidebarTree`) у отмеченных узлов показывается звёздочка.
+- Активная звезда — золотая (`--fav-gold`: `#ffc209` в светлой теме, `#f5c542` в тёмной), с плавным переходом цвета/масштаба.
 - Секция «Избранное» в сайдбаре (`FavoritesSection`) со счётчиком и ссылкой на `/favorites`.
 - Пункт «Избранное» в шапке сайта (`SiteHeader`) на десктопе со счётчиком.
 - Страница `/favorites` — клиентская: список избранного, кнопка «Очистить». Данные резолвятся через `/api/favorites?slugs=...` (возвращает `title`, `type`, `description`, `password`; `locked` и `visible: false` пропускаются).
@@ -113,7 +114,7 @@ book/glava-1/znaniya.md  (без collection)            ← наследует �
 ## Состояние дерева сайдбара
 
 - Раскрытые/свёрнутые папки в дереве сохраняются в `localStorage` под ключом `sidebar-tree-open` (объект `{ [slug]: boolean }`).
-- При первом открытии папки верхнего уровня раскрыты, вложенные — свёрнуты.
+- По умолчанию все папки свёрнуты (`defaults.treeFoldersOpen: false` в `site.json`).
 - Клик по стрелке меняет состояние и сразу пишет его в `localStorage`, событие `sidebartreechange`.
 - После гидрации применяется сохранённое состояние (до монтирования — `defaultOpen`, чтобы не было hydration mismatch).
 - Состояние сохраняется между перезагрузками и переходами по страницам.
@@ -275,3 +276,24 @@ const x: number = 42;
 - Не поле frontmatter. Кнопка в шапке сайдбара (≥ 1100px), состояние в `localStorage` (`wide-mode`).
 - `html[data-wide="true"] .container { max-width: 1100px }` (≥ 1100px).
 - Шапка синхронизирована с контейнером (820 / 1100).
+
+---
+
+## Действия с заметкой
+
+- **В избранное** (звёздочка) — `localStorage` (`favs`).
+- **Поделиться** — `navigator.share` или копирование ссылки.
+- **Копировать ссылку** — `navigator.clipboard`, тост.
+- **Скопировать Markdown** — `/api/note-raw?slug=...` (тело `.md` без frontmatter), тост.
+- **Скачать PDF** — `window.print()`.
+- Bottom sheet на мобилке: портал в `document.body`, плавное открытие/закрытие, свайп вниз для закрытия, скролл заблокирован (`lockScroll`), клик по фону/`✕`/Esc.
+- Тост: цвета через `--toast-bg` / `--toast-text` / `--toast-border`.
+
+---
+
+## Переходы между страницами
+
+- Через `next-view-transitions` (View Transitions API).
+- Анимируется только `.page-transition` (`view-transition-name: page-content`) — плавный слайд вверх + fade (`0.45s`, `cubic-bezier(0.22, 1, 0.36, 1)`).
+- Сайдбар, шапка, мобильное меню зафиксированы (`view-transition-name` + `animation: none`) — не мигают и не «плывут».
+- `prefers-reduced-motion` отключает анимацию.

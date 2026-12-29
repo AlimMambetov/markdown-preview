@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { FileText, Folder, Lock, Star, Trash2 } from "lucide-react";
 import { clearFavorites } from "@/lib/favorites";
 import { useFavoriteSlugs } from "@/hooks";

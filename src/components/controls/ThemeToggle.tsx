@@ -10,21 +10,29 @@ import {
 	type Theme,
 } from "@/lib/theme";
 import { useStorageValue } from "@/hooks";
+import { SITE } from "@/config/site";
+
+function getDefaultTheme(): Theme {
+	if (SITE.defaults.theme === "light" || SITE.defaults.theme === "dark") {
+		return SITE.defaults.theme;
+	}
+	return getSystemTheme();
+}
 
 export function ThemeToggle() {
 	const [mounted, setMounted] = useState(false);
 	const stored = useStorageValue<Theme | null>({
-		read: () => getStoredTheme() ?? getSystemTheme(),
+		read: () => getStoredTheme() ?? getDefaultTheme(),
 		event: THEME_EVENT,
 	});
 
-	const theme: Theme = stored ?? "light";
-
 	useEffect(() => {
 		setMounted(true);
-		const initial = getStoredTheme() ?? getSystemTheme();
+		const initial = getStoredTheme() ?? getDefaultTheme();
 		applyTheme(initial);
 	}, []);
+
+	const theme: Theme = mounted ? (stored ?? "light") : "light";
 
 	const toggle = () => {
 		const next: Theme = theme === "dark" ? "light" : "dark";

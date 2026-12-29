@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { FileText, Link2 } from "lucide-react";
 import type { Backlink } from "@/lib/backlinks";
 

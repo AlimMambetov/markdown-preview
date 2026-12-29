@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader } from "@/components/ui";
-
-const MIN_SHOW = 400; // мс
-const FADE = 200; // мс
+import { Loader } from "./Loader";
+import { SITE } from "@/config/site";
 
 export function AppPreloader() {
 	const [visible, setVisible] = useState(true);
@@ -15,9 +13,9 @@ export function AppPreloader() {
 			setFading(true);
 			const hideTimer = setTimeout(() => {
 				setVisible(false);
-			}, FADE);
+			}, SITE.preloader.fade);
 			return () => clearTimeout(hideTimer);
-		}, MIN_SHOW);
+		}, SITE.preloader.minShow);
 
 		return () => clearTimeout(minTimer);
 	}, []);

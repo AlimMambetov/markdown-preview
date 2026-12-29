@@ -10,7 +10,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import { buildCollectionNav, resolveNoteNav } from "@/lib/collectionNav";
 import { getBacklinks } from "@/lib/backlinks";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { User } from "lucide-react";
 import { Breadcrumbs, NoteNavigation } from "@/components/navigation";
 import { NodeList } from "@/components/lists";

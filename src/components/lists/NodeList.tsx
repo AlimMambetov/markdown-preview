@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { FileText, Folder, Lock, User } from "lucide-react";
 import {
 	isVisibleInChildren,

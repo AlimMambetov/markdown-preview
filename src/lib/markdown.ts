@@ -76,10 +76,6 @@ function preprocessExternalEmbeds(md: string): string {
 	});
 }
 
-function preprocessEmptyLines(md: string): string {
-	return md.replace(/\n{2,}/g, (m) => "<br>".repeat(m.length - 1));
-}
-
 export async function renderMarkdown(
 	md: string,
 	currentSlug?: string,
@@ -88,9 +84,7 @@ export async function renderMarkdown(
 	const { existing, passwordSlugs } = buildExistingSet();
 	const index = buildAssetIndex();
 
-	const preprocessed = preprocessEmptyLines(
-		preprocessExternalEmbeds(md)
-	);
+	const preprocessed = preprocessExternalEmbeds(md);
 
 	const file = await unified()
 		.use(remarkParse)

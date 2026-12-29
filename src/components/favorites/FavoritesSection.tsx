@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { Star } from "lucide-react";
 import { FAVORITES_EVENT, getFavorites } from "@/lib/favorites";
 import { useStorageValue } from "@/hooks";

@@ -5,6 +5,7 @@
 - `content/` — vault Obsidian, единственный источник контента.
 - `public/` — статика.
 - `src/` — исходный код.
+- `site.json` — главный конфиг проекта (title, description, lang, ширины, дефолты, прелоадер, заголовок главной).
 - `OPTIONS.md` — справочник по опциям frontmatter и правилам.
 - `STRUCTURE.md` — этот файл.
 - `README.md` — обзор проекта.
@@ -47,6 +48,7 @@ content/
 - `api/assets/[...path]/route.ts` — раздача локальных медиа/PDF (MIME, path traversal, locked).
 - `api/favorites/route.ts` — резолвит slug'и избранного в метаданные.
 - `api/note-content/route.ts` — HTML защищённой страницы после проверки пароля.
+- `api/note-raw/route.ts` — тело `.md` без frontmatter (для «Скопировать Markdown»).
 - `api/release-proxy/[token]/route.ts` — прокси GitHub Releases (base64url, Range, MIME).
 - `collections/page.tsx` — список подборок.
 - `collections/[name]/page.tsx` — страница подборки (книжная — деревом, плоская — списком).
@@ -55,9 +57,9 @@ content/
 - `tags/page.tsx` — облако тегов + фильтр.
 - `tags/[tag]/page.tsx` — заметки по тегу.
 - `globals.scss` — точка входа стилей (`@use` партиалов).
-- `layout.tsx` — корневой layout: скрипты, сайдбар, шапка, переходы, лайтбокс, CodeCopy.
+- `layout.tsx` — корневой layout: `<ViewTransitions>`, скрипты, сайдбар, шапка, переходы, лайтбокс, CodeCopy.
 - `not-found.tsx` — 404.
-- `page.tsx` — главная (корневое дерево).
+- `page.tsx` — главная (корневое дерево, заголовок из `site.json`).
 
 ```text
 src/app/
@@ -67,6 +69,7 @@ src/app/
 │   ├── assets/[...path]/route.ts
 │   ├── favorites/route.ts
 │   ├── note-content/route.ts
+│   ├── note-raw/route.ts
 │   └── release-proxy/[token]/route.ts
 ├── collections/
 │   ├── [name]/page.tsx
@@ -141,7 +144,7 @@ src/components/
 
 ## `src/config/`
 
-- `site.ts` — `SITE` (`name`, `description`, `lang`, `contentWidth`, `wideContentWidth`, `sidebarWidth`), `PINNED_MIN`, `WIDE_MIN`.
+- `site.ts` — читает `../../site.json`, экспортирует `SITE`, `PINNED_MIN`, `WIDE_MIN`.
 
 ```text
 src/config/
@@ -163,8 +166,8 @@ src/hooks/
 
 ## `src/scripts/`
 
-- `ThemeScript.tsx` — ранняя установка темы (без FOUC).
-- `WideScript.tsx` — ранняя установка широкого режима (без FOUC).
+- `ThemeScript.tsx` — ранняя установка темы (без FOUC, с учётом `defaults.theme`).
+- `WideScript.tsx` — ранняя установка широкого режима (без FOUC, с учётом `defaults.wide`).
 - `index.ts`.
 
 ```text
@@ -229,7 +232,7 @@ src/lib/
 
 ## `src/styles/`
 
-- `_variables.scss` — цвета, `--danger`/`--success`, брейкпоинты.
+- `_variables.scss` — цвета, `--danger`/`--success`, `--fav-gold`, `--toast-*`, брейкпоинты.
 - `_base.scss`
 - `_scrollbar.scss`
 - `_header.scss`

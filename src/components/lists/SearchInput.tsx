@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTransitionRouter } from "next-view-transitions";
 import { Search } from "lucide-react";
 
 export function SearchInput({ initial = "" }: { initial?: string }) {

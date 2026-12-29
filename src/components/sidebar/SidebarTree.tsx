@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { ChevronRight, FileText, Folder, Lock, Star } from "lucide-react";
 import type { TreeNode } from "@/lib/tree";
-import { useFavoriteSlugs } from "@/hooks";
+import { useFavoriteSlugs, useStorageValue } from "@/hooks";
 import {
 	getTreeState,
 	setTreeOpen,
 	TREE_STATE_EVENT,
 } from "@/lib/sidebarTreeState";
-import { useStorageValue } from "@/hooks";
+import { SITE } from "@/config/site";
 
 function TreeNodeItem({
 	node,
@@ -26,7 +26,7 @@ function TreeNodeItem({
 	mounted: boolean;
 }) {
 	const fav = favs.has(node.slug);
-	const defaultOpen = depth === 0;
+	const defaultOpen = SITE.defaults.treeFoldersOpen;
 	const open =
 		mounted && node.type === "dir" && node.slug in treeState
 			? treeState[node.slug]

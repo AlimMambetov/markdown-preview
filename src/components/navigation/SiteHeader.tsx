@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import { Hash, Home, Library, Search } from "lucide-react";
 import { FavoritesLink } from "@/components/favorites";

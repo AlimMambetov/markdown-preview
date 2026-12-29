@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { Lock, ArrowRight, FileText, Link2, User } from "lucide-react";
 import { NoteNavigation } from "@/components/navigation";
 import { NoteActions, ScrollToTop } from "@/components/actions";

@@ -4,24 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "d0c251d92fee74d9",
+        "id": "5a68fb2833cf755b",
         "type": "tabs",
         "children": [
           {
-            "id": "3040574d63879ecd",
+            "id": "b7b8d44b766801bb",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "content/test.md",
-                "mode": "source",
-                "source": false,
-                "backlinks": null,
-                "propertiesDisplay": null,
-                "inlineTitle": null
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "test"
+              "title": "Новая вкладка"
             }
           }
         ]
@@ -169,6 +162,39 @@
               "icon": "calendar-with-checkmark",
               "title": "Calendar"
             }
+          },
+          {
+            "id": "9392fc40a4be4665",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "content/test.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Обратные ссылки"
+            }
+          },
+          {
+            "id": "48c4d6d05e733db8",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "content/test.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Исходящие ссылки"
+            }
           }
         ],
         "currentTab": 4
@@ -189,13 +215,16 @@
       "audio-recorder:Начать/остановить запись": false,
       "obsidian-git:Open Git source control": false,
       "table-editor-obsidian:Advanced Tables Toolbar": false,
-      "pdf-plus:PDF++: Toggle auto-copy": false,
-      "pdf-plus:PDF++: Toggle auto-focus": false,
-      "pdf-plus:PDF++: Toggle auto-paste": false
+      "code-space:Open code space dashboard": false,
+      "lean-terminal:Open Lean Terminal": false
     }
   },
-  "active": "3040574d63879ecd",
+  "active": "b7b8d44b766801bb",
   "lastOpenFiles": [
+    "content/features/favorites.md",
+    "content/features/cover.md",
+    "content/book/index.md",
+    "content/test.md",
     "content/Pasted image 20261228202738.png",
     "content/_assets/doc-as.pdf"
   ]

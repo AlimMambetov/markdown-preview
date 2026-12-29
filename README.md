@@ -13,6 +13,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - rehype-raw — пропуск сырого HTML (video/audio/iframe/callouts)
 - rehype-highlight — подсветка кода (highlight.js классы `.hljs-*`)
 - lucide-react / lucide-static — SVG-иконки
+- next-view-transitions — плавные переходы между страницами (View Transitions API)
 - sass — компиляция SCSS
 - Git LFS — медиа в `content/`
 
@@ -28,9 +29,50 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - `src/hooks/` — `useStorageValue`, `useFavorites`.
 - `src/scripts/` — `ThemeScript`, `WideScript` (ранняя установка темы/wide без FOUC).
 - `src/lib/` — серверная и общая логика: `notes`, `tree`, `markdown`, `assets`, `collectionNav`, `backlinks`, `search`, `tags`, `access`, `cover`, `external`, `frontmatter`, `visibility`, `favorites`, `sidebarTreeState`, `theme`, `wideMode`, `date`, `cache`, `nav`, `scrollLock`, `callouts`, `wikilinks`.
-- `src/config/site.ts` — `SITE`, `PINNED_MIN`, `WIDE_MIN`.
+- `src/config/site.ts` — конфиг сайта (читает `site.json`), `PINNED_MIN`, `WIDE_MIN`.
 - `src/styles/` — SCSS-партиалы, точка входа — `src/app/globals.scss`.
+- `site.json` — главный конфиг проекта в корне (title, description, lang, ширины, дефолты, прелоадер, заголовок главной).
 - `OPTIONS.md` — опции frontmatter; `STRUCTURE.md` — подробная структура.
+
+## Конфигурация сайта (`site.json`)
+
+В корне проекта лежит `site.json` — его правим при настройке под новый проект:
+
+```json
+{
+  "title": "Markdown Preview",
+  "description": "Obsidian notes preview",
+  "lang": "ru",
+  "width": {
+    "content": 820,
+    "wide": 1100,
+    "sidebar": 280
+  },
+  "defaults": {
+    "theme": "system",
+    "wide": false,
+    "sidebarOpen": true,
+    "treeFoldersOpen": false
+  },
+  "preloader": {
+    "minShow": 400,
+    "fade": 200
+  },
+  "home": {
+    "title": "Заметки"
+  }
+}
+```
+
+- `title`, `description` — идут в `metadata` (`layout.tsx`).
+- `lang` — `<html lang>`.
+- `width.content`, `width.wide`, `width.sidebar` — из них считаются `PINNED_MIN = content + sidebar`, `WIDE_MIN = wide + sidebar`.
+- `defaults.theme` — `"system" | "light" | "dark"`: что применять при первом входе (если в `localStorage` пусто).
+- `defaults.wide` — включать ли wide-режим по умолчанию (если в `localStorage` пусто и ширина ≥ `WIDE_MIN`).
+- `defaults.sidebarOpen` — открыт ли сайдбар по умолчанию на широком экране.
+- `defaults.treeFoldersOpen` — раскрыты ли папки дерева по умолчанию (сейчас `false` — все свёрнуты).
+- `preloader.minShow`, `preloader.fade` — тайминги прелоадера (мс).
+- `home.title` — заголовок на главной странице.
 
 ## Возможности
 
@@ -38,12 +80,12 @@ Next.js-сайт, который читает Markdown-заметки из vault
 
 - Чтение всех `.md` из `content/` (скрытые `.`-файлы/папки игнорируются).
 - Главная `/` — корневые папки и файлы; `/folder` — содержимое папки; `index.md` рендерится как описание папки.
-- Вложенность любой глубины; `generateStaticParams` (SSG, исключает `locked`/`password`/`expires`); хлебные крошки; плавная смена страниц (fade, `prefers-reduced-motion`).
-- Полноэкранный прелоадер при каждой загрузке сайта (`AppPreloader`, ~400 мс + fade 200 мс).
+- Вложенность любой глубины; `generateStaticParams` (SSG, исключает `locked`/`password`/`expires`); хлебные крошки; плавная смена страниц (View Transitions API через `next-view-transitions`; сайдбар/шапка/мобильное меню исключены из анимации).
+- Полноэкранный прелоадер при каждой загрузке сайта (`AppPreloader`, тайминги из `site.json`).
 
 ### Markdown
 
-Пайплайн: md → preprocessExternalEmbeds → preprocessEmptyLines → remark-parse → remarkBreaks → remarkAssets → remark-gfm → remarkWikiLinks → remarkCallouts → remark-rehype → rehype-raw → rehype-highlight → rehype-slug → rehype-autolink-headings → rehype-stringify → html.
+Пайплайн: md → preprocessExternalEmbeds → remark-parse → remarkBreaks → remarkAssets → remark-gfm → remarkWikiLinks → remarkCallouts → remark-rehype → rehype-raw → rehype-highlight → rehype-slug → rehype-autolink-headings → rehype-stringify → html.
 
 GFM, заголовки с `id`, якорные ссылки, сырой HTML, callouts, подсветка кода.
 
@@ -78,32 +120,36 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 
 ### Лайтбокс
 
-- Клик по картинке → полноэкранный оверлей; зум (колесо/кнопки/клавиши), перетаскивание, закрытие (фон/`✕`/Esc), `scrollLock` с компенсацией ширины скроллбара.
+- Клик по картинке → полноэкранный оверлей; зум (колесо/кнопки/клавиши/pinch), перетаскивание (мышь/тач), закрытие (фон/`✕`/Esc), `lockScroll` с компенсацией ширины скроллбара.
+- Картинка изначально вписана в экран (`max-width: 100%; max-height: 100%; object-fit: contain`), зум идёт через `transform` от вписанного размера.
+- Кнопка закрытия — иконка `X` из `lucide-react`.
 
 ### Сайдбар и навигация
 
 - Дерево папок/файлов слева, анимация раскрытия (`grid-template-rows`).
-- **≥ 1100px (`PINNED_MIN`)**: сайдбар закреплён слева, контент сдвигается (`html[data-sidebar-pinned] .layout-shell { margin-left: 280px }`); при загрузке открыт по умолчанию; оверлея нет, скролл не блокируется.
-- **< 1100px**: сайдбар выезжающий с оверлеем; закрытие — `✕`, Esc, клик по оверлею/ссылке, свайп влево.
+- **≥ 1100px (`PINNED_MIN`)**: сайдбар закреплён слева, контент сдвигается (`html[data-sidebar-pinned] .layout-shell { margin-left: 280px }`); при загрузке открыт по умолчанию (если `defaults.sidebarOpen`); оверлея нет, скролл не блокируется.
+- **< 1100px**: сайдбар выезжающий с оверлеем; закрытие — `✕`, клик по оверлею/ссылке, свайп влево (Esc не закрывает).
 - **≤ 640px**: открытие из нижнего бара («Меню»), панель на весь экран.
-- В шапке сайдбара: слева — тема и wide, по центру «Дерево», справа `✕`.
+- В шапке сайдбара: слева — тема и wide, по центру «Дерево», справа `✕` (иконка `X`).
 - Сверху дерева — секция «Избранное» со счётчиком и ссылкой на `/favorites`.
 - В дереве скрыты `visible: false`, `locked`, `_`; `password`-файлы видны с иконкой замка; у избранных — звёздочка.
-- Состояние раскрытия папок сохраняется в `localStorage` (`sidebar-tree-open`); по умолчанию раскрыты папки верхнего уровня, вложенные свёрнуты.
+- Состояние раскрытия папок сохраняется в `localStorage` (`sidebar-tree-open`); по умолчанию все папки свёрнуты (`defaults.treeFoldersOpen: false`).
 - Верхняя шапка: «Главная», «Подборки», «Теги», «Поиск», «Избранное» (иконки lucide), ширина синхронизирована с `.container` (820 / 1100 при wide).
 - Активная ссылка: цвет `--accent` + фон `--bg-soft` + рамка `--border`; при наведении — только цвет.
+- Hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)` — не залипают на тач-устройствах.
 
 ### Широкий режим (wide)
 
-- Доступен при `width ≥ 1380px` (`WIDE_MIN = wideContentWidth + sidebarWidth`). Кнопка в шапке сайдбара; при меньшей ширине скрыта, `data-wide` принудительно `false`.
-- Состояние в `localStorage` (`wide-mode`), `WideScript` без FOUC.
+- Доступен при `width ≥ 1380px` (`WIDE_MIN = wide + sidebar`). Кнопка в шапке сайдбара; при меньшей ширине скрыта, `data-wide` принудительно `false`.
+- Состояние в `localStorage` (`wide-mode`), `WideScript` без FOUC; при пустом `localStorage` — `defaults.wide` из `site.json`.
 - `html[data-wide="true"] .container { max-width: 1100px }`, `transition: max-width 0.3s ease`; шапка синхронизирована.
 
 ### Действия с заметкой
 
-- Панель иконок в шапке заметки (desktop) / кнопка «…» → bottom sheet (mobile).
-- Действия: **В избранное** (звёздочка), **Поделиться**, **Копировать ссылку** (тост), **Скачать PDF** (`window.print()`).
-- Тост (fixed, авто-скрытие 2с).
+- Панель иконок в шапке заметки (desktop) / кнопка с иконкой `Settings2` → bottom sheet (mobile).
+- Действия: **В избранное** (звёздочка), **Поделиться**, **Копировать ссылку** (тост), **Скопировать Markdown** (`/api/note-raw`, без frontmatter), **Скачать PDF** (`window.print()`).
+- Bottom sheet рендерится через портал (`document.body`), плавно открывается/закрывается, закрывается свайпом вниз (с текущей позиции пальца), по фону, `✕`, Esc; при открытом sheet скролл страницы заблокирован (`lockScroll`/`unlockScroll`).
+- Тост (fixed, авто-скрытие 2с), цвета через `--toast-bg`/`--toast-text`/`--toast-border` (светлый в светлой теме, тёмный в тёмной).
 - Плавающая кнопка **«Наверх»** (`ScrollToTop`, `scrollY > 300`).
 - `@media print` скрывает UI.
 
@@ -111,6 +157,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 
 - Хранится в `localStorage` (`favs` — массив slug'ов), событие `favchange`, синхронизация между вкладками через `storage`.
 - Звёздочка-переключатель: в `NoteActions` (desktop — иконка, mobile — пункт bottom sheet), в карточках `NodeList` (клиентский островок `FavStar`), в `SidebarTree` у отмеченных.
+- Активная звезда — золотая (`--fav-gold`: `#ffc209` в светлой теме, `#f5c542` в тёмной), с плавным переходом цвета/масштаба.
 - Секция «Избранное» в сайдбаре (`FavoritesSection`), пункт «Избранное» в `SiteHeader` (desktop) — со счётчиками.
 - Страница `/favorites` — клиентская: список избранного (title, description, замок для password), кнопка «Очистить»; данные через `/api/favorites?slugs=...` (пропускает `locked`/`visible: false`).
 - Избранным может быть файл и папка (глава). `password`-заметки показываются с замком.
@@ -151,8 +198,9 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 
 ### Темы
 
-- Светлая/тёмная (`:root[data-theme]`), первый вход — по системной, `localStorage`.
+- Светлая/тёмная (`:root[data-theme]`), первый вход — по `defaults.theme` из `site.json` (`system` → системная), дальше — `localStorage`.
 - Кнопка в шапке сайдбара (`Sun`/`Moon`), `ThemeScript` через `useServerInsertedHTML` (без FOUC), синхронизация через `storage`/`themechange`.
+- Токены `--danger`, `--success`, `--fav-gold`, `--toast-bg`, `--toast-text`, `--toast-border` вынесены в `_variables.scss`.
 
 ### UI
 
@@ -162,8 +210,9 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - `user-select: none` на UI-хроме; `user-select: text` на `.note__content` и полях ввода.
 - В `_base.scss`: `img, video, audio { user-select: none; }`; `-webkit-tap-highlight-color: transparent`.
 - Счётчик «эл.» у папок — только видимые (без `index.md`, `visible: false`, `locked`, `password`, `_`).
-- Стили разбиты на партиалы в `src/styles/`; hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)` (не залипают на тач-устройствах).
-- Брейкпоинты и цвета `--danger`/`--success` вынесены в `_variables.scss`.
+- Стили разбиты на партиалы в `src/styles/`; hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)`.
+- Брейкпоинты (`$bp-mobile`, `$bp-pinned`, `$bp-wide`) вынесены в `_variables.scss`.
+- На мобилке `.note__head` не переносится (`flex-wrap: nowrap`), заголовок `flex: 1; min-width: 0`, кнопка действий по центру.
 
 ### Производительность
 
@@ -183,6 +232,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Прогресс чтения, TOC, фокус-режим, размер шрифта.
 - `updated: git` (настоящее время из git вместо `mtime`).
 - Закладки как сохранённая позиция/прогресс чтения (сейчас избранное — единая сущность).
+- `features`-выключатели разделов (пока все возможности включены всегда).
 
 ## Запуск
 
@@ -193,7 +243,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 
 ## Зависимости
 
-dependencies: next, react, react-dom, gray-matter, unified, remark-parse, remark-gfm, remark-rehype, rehype-raw, rehype-highlight, rehype-slug, rehype-autolink-headings, rehype-stringify, unist-util-visit, lucide-react, lucide-static.
+dependencies: next, react, react-dom, gray-matter, unified, remark-parse, remark-gfm, remark-rehype, rehype-raw, rehype-highlight, rehype-slug, rehype-autolink-headings, rehype-stringify, unist-util-visit, lucide-react, lucide-static, next-view-transitions.
 devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 
 ## Известные особенности
@@ -202,18 +252,18 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `getBreadcrumbs` вызывает `findNode` на сегмент пути.
 - `updated: true` использует `mtime` (при чистом клоне/докере одинаковое время).
 - Клиентские компоненты не импортируют значения из `src/lib/tree.ts` (`fs`) — только `import type` / `filterVisibleTree`.
-- `Sidebar` закреплён при `width ≥ PINNED_MIN` (1100); при загрузке открыт по умолчанию на широком экране.
-- `scrollLock` при открытом выезжающем сайдбаре/лайтбоксе.
+- `Sidebar` закреплён при `width ≥ PINNED_MIN` (1100); при загрузке открыт по умолчанию на широком экране (если `defaults.sidebarOpen`).
+- `scrollLock` при открытом выезжающем сайдбаре/лайтбоксе/bottom sheet; блокирует `html` и `body` (`position: fixed` + сохранение `scrollY`).
 - `NoteNavigation` — клиентский (`ResizeObserver`).
 - В `_header.scss` медиа-правило `641–1099px` синхронизировано с `PINNED_MIN`; wide-правило — с `WIDE_MIN` (1380).
 - `searchNotes` использует `notes.ts` (`fs`) — серверный; `SearchInput`/`TagFilter` — клиентские.
 - `callouts.ts` использует `lucide-static` (SVG-строки) — серверный.
 - `backlinks.ts` использует `getAllNotes()` + `fs` — серверный.
 - `CodeCopy` — клиентский, добавляет кнопки в `pre > code` после рендера.
-- `NoteActions` — клиентский; «Скачать PDF» вызывает `window.print()`.
+- `NoteActions` — клиентский; bottom sheet через портал; «Скачать PDF» вызывает `window.print()`; свайп-закрытие с плавной анимацией.
 - `PasswordGate` — клиентский; `sessionStorage` (`pw:<slug>`); контент грузит через `/api/note-content`; после разблокировки рендерит полную страницу.
 - `password` в `index.md` папки игнорируется (только файлы).
-- `AppPreloader` — полноэкранный лоадер при каждой загрузке (~400 мс + fade 200 мс).
+- `AppPreloader` — полноэкранный лоадер при каждой загрузке (тайминги из `site.json`).
 - Избранное читается только на клиенте (localStorage), синхронизация через `favchange`/`storage`; SSR-рендер звёздочек — нейтральный (`mounted`-паттерн).
 - `/api/favorites` резолвит slug'и через `findNode` и пропускает `locked`/`visible: false`.
 - `FavStar` — клиентский островок, чтобы `NodeList` оставался серверным.
@@ -221,8 +271,14 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `src/lib/visibility.ts` — общие `isPublicNote`/`isPublicNode` (используются `collectionNav`, `tags`, `backlinks`, `search`).
 - `src/lib/external.ts` — `proxifyGithubRelease` (оборачивает ссылки GitHub Releases в `/api/release-proxy/<base64url>`); используется в `markdown.ts` и `assets.ts`.
 - `api/release-proxy/[token]/route.ts` — принимает base64url-токен с URL GitHub-релиза, следует за редиректом, поддерживает `Range`, выставляет MIME по расширению.
+- `api/note-raw/route.ts` — отдаёт тело `.md` без frontmatter (для «Скопировать Markdown»); проверяет `locked`/`password`/`visible`.
 - `src/scripts/` — `ThemeScript`/`WideScript` (клиентские инжекторы через `useServerInsertedHTML`), `lib/` остаётся без `"use client"`.
 - `src/hooks/` — `useStorageValue` (общая подписка на localStorage + `storage`) и `useFavorites` (Set избранных).
 - `src/components/` разбит на папки (`actions`, `controls`, `favorites`, `lists`, `navigation`, `note`, `sidebar`, `ui`) с `index.ts` в каждой.
-- `SidebarTree` рендерит сохранённое состояние раскрытия только после `mounted` (избегает hydration mismatch).
+- `SidebarTree` рендерит сохранённое состояние раскрытия только после `mounted` (избегает hydration mismatch); по умолчанию папки свёрнуты (`defaults.treeFoldersOpen`).
+- `ThemeToggle`/`WideToggle` рендерят нейтральное состояние до `mounted` (избегают hydration mismatch).
 - `src/styles/_favorites.scss` — отдельный партиал для избранного; `globals.scss` подключает его.
+- `src/styles/_transition.scss` — View Transitions API: анимируется только `.page-transition` (`view-transition-name: page-content`), сайдбар/шапка/мобильное меню зафиксированы (`view-transition-name` + `animation: none`).
+- `site.json` в корне — единая точка настройки под новый проект (`src/config/site.ts` читает его через `../../site.json`).
+- `html { scrollbar-gutter: stable; }` — нет дёрганья по ширине при появлении/исчезновении скролла.
+- `ImageLightbox` на мобилке поддерживает перетаскивание одним пальцем и pinch-to-zoom; картинка изначально вписана в экран, зум — через `transform` от вписанного размера.

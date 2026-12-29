@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { SidebarTree } from "./SidebarTree";
 import { ThemeToggle, WideToggle } from "@/components/controls";
 import { FavoritesSection } from "@/components/favorites";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
-import { PINNED_MIN } from "@/config/site";
+import { PINNED_MIN, SITE } from "@/config/site";
 import type { TreeNode } from "@/lib/tree";
 
 export function Sidebar({
@@ -32,7 +33,7 @@ export function Sidebar({
 			if (!didInit.current) {
 				didInit.current = true;
 				if (isPinned && initialOpen === undefined) {
-					setOpen(true);
+					setOpen(SITE.defaults.sidebarOpen);
 				}
 			}
 		};
@@ -50,15 +51,6 @@ export function Sidebar({
 			return () => unlockScroll();
 		}
 	}, [open, pinned]);
-
-	useEffect(() => {
-		if (!open) return;
-		const onKey = (e: KeyboardEvent) => {
-			if (e.key === "Escape") setOpen(false);
-		};
-		document.addEventListener("keydown", onKey);
-		return () => document.removeEventListener("keydown", onKey);
-	}, [open]);
 
 	useEffect(() => {
 		const onToggle = () => setOpen((v) => !v);
@@ -163,7 +155,7 @@ export function Sidebar({
 							onClick={() => setOpen(false)}
 							aria-label="Закрыть меню"
 						>
-							✕
+							<X size={18} />
 						</button>
 					</div>
 				</div>

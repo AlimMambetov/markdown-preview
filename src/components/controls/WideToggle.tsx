@@ -14,7 +14,7 @@ import { useStorageValue } from "@/hooks";
 export function WideToggle() {
 	const [available, setAvailable] = useState(true);
 	const [mounted, setMounted] = useState(false);
-	const wide = useStorageValue<boolean>({
+	const wideStored = useStorageValue<boolean>({
 		read: () => getStoredWideMode(),
 		event: WIDE_EVENT,
 	});
@@ -38,6 +38,8 @@ export function WideToggle() {
 			window.removeEventListener("resize", update);
 		};
 	}, []);
+
+	const wide = mounted ? wideStored : false;
 
 	const toggle = () => {
 		if (!isWideAvailable()) return;

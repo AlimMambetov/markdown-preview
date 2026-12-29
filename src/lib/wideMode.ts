@@ -1,4 +1,4 @@
-import { WIDE_MIN } from "@/config/site";
+import { SITE, WIDE_MIN } from "@/config/site";
 
 const STORAGE_KEY = "wide-mode";
 export const WIDE_EVENT = "widemodechange";
@@ -9,8 +9,10 @@ export function isWideAvailable(): boolean {
 }
 
 export function getStoredWideMode(): boolean {
-	if (typeof window === "undefined") return false;
-	return localStorage.getItem(STORAGE_KEY) === "true";
+	if (typeof window === "undefined") return SITE.defaults.wide;
+	const v = localStorage.getItem(STORAGE_KEY);
+	if (v === null) return SITE.defaults.wide;
+	return v === "true";
 }
 
 export function applyWideMode(wide: boolean) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 import { Search } from "lucide-react";
 import type { TagInfo } from "@/lib/tags";
 

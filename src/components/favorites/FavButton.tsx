@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Star } from "lucide-react";
 import {
 	FAVORITES_EVENT,
@@ -20,9 +21,12 @@ export function FavButton({
 		event: FAVORITES_EVENT,
 	});
 	const active = list.includes(slug);
+	const [anim, setAnim] = useState(false);
 
 	const onClick = () => {
 		toggleFavorite(slug);
+		setAnim(true);
+		setTimeout(() => setAnim(false), 220);
 	};
 
 	const label = active ? "Убрать из избранного" : "В избранное";
@@ -34,8 +38,18 @@ export function FavButton({
 				className="note-actions__sheet-item"
 				onClick={onClick}
 			>
-				<Star size={18} fill={active ? "currentColor" : "none"} />
-				{label}
+				<Star
+					size={18}
+					fill={active ? "currentColor" : "none"}
+					className={`fav-star-icon${active ? " fav-star-icon--active" : ""}`}
+				/>
+				<span className="fav-label-swap">
+					<span
+						className={`fav-label-swap__item${anim ? " fav-label-swap__item--out" : ""}`}
+					>
+						{label}
+					</span>
+				</span>
 			</button>
 		);
 	}
@@ -49,7 +63,11 @@ export function FavButton({
 			aria-label={label}
 			aria-pressed={active}
 		>
-			<Star size={16} fill={active ? "currentColor" : "none"} />
+			<Star
+				size={16}
+				fill={active ? "currentColor" : "none"}
+				className={`fav-star-icon${active ? " fav-star-icon--active" : ""}`}
+			/>
 		</button>
 	);
 }
