@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Hash, Home, Library, Menu, Search } from "lucide-react";
+import { Hash, Home, Library, Search } from "lucide-react";
+import { FavoritesLink } from "./FavoritesLink";
 
 type NavItem = {
 	href: string;
@@ -49,6 +50,7 @@ export function SiteHeader() {
 							</Link>
 						);
 					})}
+					<FavoritesLink />
 				</nav>
 			</header>
 
@@ -60,7 +62,21 @@ export function SiteHeader() {
 					title="Меню"
 				>
 					<span className="mobile-nav__icon" aria-hidden="true">
-						<Menu size={20} />
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							width="20"
+							height="20"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="2"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+						>
+							<line x1="4" x2="20" y1="12" y2="12" />
+							<line x1="4" x2="20" y1="6" y2="6" />
+							<line x1="4" x2="20" y1="18" y2="18" />
+						</svg>
 					</span>
 					<span className="mobile-nav__label">Меню</span>
 				</button>

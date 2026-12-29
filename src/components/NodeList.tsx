@@ -5,6 +5,7 @@ import {
 	isVisibleInList,
 	type TreeNode,
 } from "@/lib/tree";
+import { FavStar } from "./FavStar";
 
 function visibleChildrenCount(node: TreeNode): number {
 	if (node.type !== "dir") return 0;
@@ -53,6 +54,7 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 								<Folder size={16} />
 								{node.title}
 							</Link>
+							<FavStar slug={node.slug} className="node-list__fav" />
 							<span className="node-list__count">
 								{visibleChildrenCount(node)} эл.
 							</span>
@@ -112,6 +114,7 @@ export function NodeList({ nodes }: { nodes: TreeNode[] }) {
 								<FileText size={16} />
 								{node.title}
 							</Link>
+							<FavStar slug={node.slug} className="node-list__fav" />
 							{node.order !== undefined && (
 								<span className="node-list__order">№{node.order}</span>
 							)}

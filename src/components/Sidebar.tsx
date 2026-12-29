@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { SidebarTree } from "./SidebarTree";
 import { ThemeToggle } from "./ThemeToggle";
 import { WideToggle } from "./WideToggle";
+import { FavoritesSection } from "./FavoritesSection";
 import { lockScroll, unlockScroll } from "@/lib/scrollLock";
 import { PINNED_MIN, WIDE_MIN } from "@/config/site";
 import type { TreeNode } from "@/lib/tree";
@@ -168,6 +169,7 @@ export function Sidebar({
 					</div>
 				</div>
 				<div className="sidebar__body" onClick={handleBodyClick}>
+					<FavoritesSection />
 					<SidebarTree nodes={tree} />
 				</div>
 			</aside>

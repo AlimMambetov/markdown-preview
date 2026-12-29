@@ -8,6 +8,7 @@ import {
 	Ellipsis,
 	X,
 } from "lucide-react";
+import { FavButton } from "./FavButton";
 
 type Action = {
 	key: string;
@@ -53,7 +54,7 @@ export function NoteActions({
 	};
 
 	const downloadPdf = () => {
-		window.print(); // в диалоге печати можно выбрать «Сохранить как PDF»
+		window.print();
 	};
 
 	const actions: Action[] = [
@@ -64,12 +65,12 @@ export function NoteActions({
 
 	return (
 		<>
-			{/* Десктоп: панель иконок */}
 			<div
 				className="note-actions note-actions--desktop"
 				role="toolbar"
 				aria-label="Действия с заметкой"
 			>
+				<FavButton slug={slug} variant="icon" />
 				{actions.map((a) => {
 					const Icon = a.icon;
 					return (
@@ -87,7 +88,6 @@ export function NoteActions({
 				})}
 			</div>
 
-			{/* Мобилка: кнопка «Действия» + bottom sheet */}
 			<button
 				type="button"
 				className="note-actions__more"
@@ -122,6 +122,9 @@ export function NoteActions({
 							</button>
 						</div>
 						<ul className="note-actions__sheet-list">
+							<li>
+								<FavButton slug={slug} variant="sheet" />
+							</li>
 							{actions.map((a) => {
 								const Icon = a.icon;
 								return (
