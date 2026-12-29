@@ -37,7 +37,7 @@
   top: 0;
   left: 0;
   bottom: 0;
-  width: 280px;
+  width: var(--sidebar-width, 280px);
   z-index: 200;
   background: var(--bg);
   border-right: 1px solid var(--border);
@@ -178,7 +178,7 @@
 }
 
 html[data-sidebar-pinned] .layout-shell {
-  margin-left: 280px;
+  margin-left: var(--sidebar-width, 280px);
 }
 
 // ============================================================
@@ -389,7 +389,7 @@ html[data-sidebar-pinned] .layout-shell {
   }
 
   &__fav {
-    color: var(--accent);
+    color: var(--fav-gold);
     margin-left: auto;
     flex-shrink: 0;
   }

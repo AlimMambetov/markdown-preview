@@ -7,7 +7,7 @@ import { ImageLightbox, PageTransition, CodeCopy } from "@/components/note";
 import { Sidebar } from "@/components/sidebar";
 import { AppPreloader } from "@/components/ui";
 import { getTree, filterVisibleTree } from "@/lib/tree";
-import { SITE } from "@/config/site";
+import { SITE, PINNED_MIN, WIDE_MIN } from "@/config/site";
 
 export const metadata: Metadata = {
   title: SITE.title,
@@ -21,7 +21,19 @@ export default function RootLayout({
 
   return (
     <ViewTransitions>
-      <html lang={SITE.lang} suppressHydrationWarning>
+      <html
+        lang={SITE.lang}
+        suppressHydrationWarning
+        style={
+          {
+            "--content-width": `${SITE.width.content}px`,
+            "--wide-width": `${SITE.width.wide}px`,
+            "--sidebar-width": `${SITE.width.sidebar}px`,
+            "--pinned-min": `${PINNED_MIN}px`,
+            "--wide-min": `${WIDE_MIN}px`,
+          } as React.CSSProperties
+        }
+      >
         <body>
           <ThemeScript />
           <WideScript />

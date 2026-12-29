@@ -66,7 +66,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 
 - `title`, `description` — идут в `metadata` (`layout.tsx`).
 - `lang` — `<html lang>`.
-- `width.content`, `width.wide`, `width.sidebar` — из них считаются `PINNED_MIN = content + sidebar`, `WIDE_MIN = wide + sidebar`.
+- `width.content`, `width.wide`, `width.sidebar` — из них считаются `PINNED_MIN = content + sidebar`, `WIDE_MIN = wide + sidebar`. Значения также прокидываются в CSS-переменные (`--content-width`, `--wide-width`, `--sidebar-width`, `--pinned-min`, `--wide-min`) на `<html>` и используются в `_base.scss`, `_sidebar.scss`, `_header.scss` (ширины и `margin-left`).
 - `defaults.theme` — `"system" | "light" | "dark"`: что применять при первом входе (если в `localStorage` пусто).
 - `defaults.wide` — включать ли wide-режим по умолчанию (если в `localStorage` пусто и ширина ≥ `WIDE_MIN`).
 - `defaults.sidebarOpen` — открыт ли сайдбар по умолчанию на широком экране.
@@ -127,7 +127,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 ### Сайдбар и навигация
 
 - Дерево папок/файлов слева, анимация раскрытия (`grid-template-rows`).
-- **≥ 1100px (`PINNED_MIN`)**: сайдбар закреплён слева, контент сдвигается (`html[data-sidebar-pinned] .layout-shell { margin-left: 280px }`); при загрузке открыт по умолчанию (если `defaults.sidebarOpen`); оверлея нет, скролл не блокируется.
+- **≥ 1100px (`PINNED_MIN`)**: сайдбар закреплён слева, контент сдвигается (`html[data-sidebar-pinned] .layout-shell { margin-left: var(--sidebar-width) }`); при загрузке открыт по умолчанию (если `defaults.sidebarOpen`); оверлея нет, скролл не блокируется.
 - **< 1100px**: сайдбар выезжающий с оверлеем; закрытие — `✕`, клик по оверлею/ссылке, свайп влево (Esc не закрывает).
 - **≤ 640px**: открытие из нижнего бара («Меню»), панель на весь экран.
 - В шапке сайдбара: слева — тема и wide, по центру «Дерево», справа `✕` (иконка `X`).
@@ -135,14 +135,14 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - В дереве скрыты `visible: false`, `locked`, `_`; `password`-файлы видны с иконкой замка; у избранных — звёздочка.
 - Состояние раскрытия папок сохраняется в `localStorage` (`sidebar-tree-open`); по умолчанию все папки свёрнуты (`defaults.treeFoldersOpen: false`).
 - Верхняя шапка: «Главная», «Подборки», «Теги», «Поиск», «Избранное» (иконки lucide), ширина синхронизирована с `.container` (820 / 1100 при wide).
-- Активная ссылка: цвет `--accent` + фон `--bg-soft` + рамка `--border`; при наведении — только цвет.
+- Активная ссылка: цвет `--accent`; подчёркивание рисует один плавно переезжающий индикатор (`.site-header__indicator`, `transform`/`width` с `transition`) — при смене страницы он «перетекает» к активному пункту.
 - Hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)` — не залипают на тач-устройствах.
 
 ### Широкий режим (wide)
 
 - Доступен при `width ≥ 1380px` (`WIDE_MIN = wide + sidebar`). Кнопка в шапке сайдбара; при меньшей ширине скрыта, `data-wide` принудительно `false`.
 - Состояние в `localStorage` (`wide-mode`), `WideScript` без FOUC; при пустом `localStorage` — `defaults.wide` из `site.json`.
-- `html[data-wide="true"] .container { max-width: 1100px }`, `transition: max-width 0.3s ease`; шапка синхронизирована.
+- `html[data-wide="true"] .container { max-width: var(--wide-width) }`, `transition: max-width 0.3s ease`; шапка синхронизирована.
 
 ### Действия с заметкой
 
@@ -188,6 +188,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Исключаются `locked`, `password`, `visible: false`.
 - Подсветка `<mark>`, сортировка по релевантности, минимум 2 символа.
 - Результаты: иконка, `title`, теги, `description`, сниппет.
+- `SearchInput` использует `useRouter` из `next/navigation` (без View Transition), чтобы ввод символов не запускал анимацию перехода; автофокус — через `focus({ preventScroll: true })` после монтирования.
 
 ### Обратные ссылки (backlinks)
 
@@ -202,9 +203,16 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Кнопка в шапке сайдбара (`Sun`/`Moon`), `ThemeScript` через `useServerInsertedHTML` (без FOUC), синхронизация через `storage`/`themechange`.
 - Токены `--danger`, `--success`, `--fav-gold`, `--toast-bg`, `--toast-text`, `--toast-border` вынесены в `_variables.scss`.
 
+### Переходы между страницами
+
+- Через `next-view-transitions` (View Transitions API).
+- Анимируется только `.page-transition` (`view-transition-name: page-content`) — плавный слайд вверх + fade (`0.45s`, `cubic-bezier(0.22, 1, 0.36, 1)`).
+- Сайдбар и мобильное меню зафиксированы (`view-transition-name` + `animation: none`) — не мигают и не «плывут»; шапка попадает в `root` (который не анимируется), поэтому активный пункт меняется сразу.
+- `prefers-reduced-motion` отключает анимацию.
+
 ### UI
 
-- 404, стилизация Markdown, кастомный скроллбар, `overflow-y: scroll` на `html`.
+- 404, стилизация Markdown, кастомный скроллбар, `overflow-y: scroll` на `html`, `scrollbar-gutter: stable` (нет дёрганья по ширине при появлении/исчезновении скролла).
 - SVG-иконки `lucide-react`, выравнивание `inline-flex` + `gap`.
 - `NoteNavigation` адаптивен: верхняя скрывается при отсутствии скролла; на мобилке — только иконки-стрелки.
 - `user-select: none` на UI-хроме; `user-select: text` на `.note__content` и полях ввода.
@@ -264,7 +272,7 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `PasswordGate` — клиентский; `sessionStorage` (`pw:<slug>`); контент грузит через `/api/note-content`; после разблокировки рендерит полную страницу.
 - `password` в `index.md` папки игнорируется (только файлы).
 - `AppPreloader` — полноэкранный лоадер при каждой загрузке (тайминги из `site.json`).
-- Избранное читается только на клиенте (localStorage), синхронизация через `favchange`/`storage`; SSR-рендер звёздочек — нейтральный (`mounted`-паттерн).
+- Избранное читается только на клиенте (localStorage), синхронизация через `favchange`/`storage`; SSR-рендер звёздочек/счётчиков — нейтральный (`mounted`-паттерн в `FavStar`, `FavButton`, `FavoritesLink`, `FavoritesSection`, `SidebarTree`).
 - `/api/favorites` резолвит slug'и через `findNode` и пропускает `locked`/`visible: false`.
 - `FavStar` — клиентский островок, чтобы `NodeList` оставался серверным.
 - `src/lib/frontmatter.ts` — общие `parseAuthors`, `parseTags`, `parseUpdated`, `readFrontmatter` (используются `notes.ts`, `tree.ts`, `api/assets`).
@@ -275,10 +283,12 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `src/scripts/` — `ThemeScript`/`WideScript` (клиентские инжекторы через `useServerInsertedHTML`), `lib/` остаётся без `"use client"`.
 - `src/hooks/` — `useStorageValue` (общая подписка на localStorage + `storage`) и `useFavorites` (Set избранных).
 - `src/components/` разбит на папки (`actions`, `controls`, `favorites`, `lists`, `navigation`, `note`, `sidebar`, `ui`) с `index.ts` в каждой.
-- `SidebarTree` рендерит сохранённое состояние раскрытия только после `mounted` (избегает hydration mismatch); по умолчанию папки свёрнуты (`defaults.treeFoldersOpen`).
+- `SidebarTree` рендерит сохранённое состояние раскрытия и звёздочки только после `mounted` (избегает hydration mismatch); по умолчанию папки свёрнуты (`defaults.treeFoldersOpen`).
 - `ThemeToggle`/`WideToggle` рендерят нейтральное состояние до `mounted` (избегают hydration mismatch).
 - `src/styles/_favorites.scss` — отдельный партиал для избранного; `globals.scss` подключает его.
-- `src/styles/_transition.scss` — View Transitions API: анимируется только `.page-transition` (`view-transition-name: page-content`), сайдбар/шапка/мобильное меню зафиксированы (`view-transition-name` + `animation: none`).
+- `src/styles/_transition.scss` — View Transitions API: анимируется только `.page-transition` (`view-transition-name: page-content`), сайдбар/мобильное меню зафиксированы (`view-transition-name` + `animation: none`), `root` не анимируется; шапка в `root` — активный пункт меняется сразу.
 - `site.json` в корне — единая точка настройки под новый проект (`src/config/site.ts` читает его через `../../site.json`).
 - `html { scrollbar-gutter: stable; }` — нет дёрганья по ширине при появлении/исчезновении скролла.
 - `ImageLightbox` на мобилке поддерживает перетаскивание одним пальцем и pinch-to-zoom; картинка изначально вписана в экран, зум — через `transform` от вписанного размера.
+- `PageTransition` сбрасывает скролл наверх при смене `pathname`.
+- `SiteHeader`: `usePathname` — из `next/navigation`, `Link` — из `next-view-transitions`; активный индикатор — один плавно переезжающий элемент.

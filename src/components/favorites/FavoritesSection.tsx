@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Link } from "next-view-transitions";
 import { Star } from "lucide-react";
 import { FAVORITES_EVENT, getFavorites } from "@/lib/favorites";
@@ -10,7 +11,13 @@ export function FavoritesSection() {
 		read: () => getFavorites(),
 		event: FAVORITES_EVENT,
 	});
-	const count = list.length;
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
+
+	const count = mounted ? list.length : 0;
 
 	return (
 		<div className="sidebar-favs">

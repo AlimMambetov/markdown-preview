@@ -2,6 +2,7 @@
 
 import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { Hash, Home, Library, Search } from "lucide-react";
 import { FavoritesLink } from "@/components/favorites";
 
@@ -26,15 +27,46 @@ function isActive(pathname: string | null, href: string): boolean {
 
 export function SiteHeader() {
 	const pathname = usePathname();
+	const navRef = useRef<HTMLElement>(null);
+	const indicatorRef = useRef<HTMLSpanElement>(null);
 
 	const openSidebar = () => {
 		window.dispatchEvent(new Event("sidebar-toggle"));
 	};
 
+	useEffect(() => {
+		const nav = navRef.current;
+		const ind = indicatorRef.current;
+		if (!nav || !ind) return;
+
+		const update = () => {
+			const active = nav.querySelector<HTMLElement>(
+				".site-header__link--active"
+			);
+			if (!active) {
+				ind.style.opacity = "0";
+				return;
+			}
+			const navRect = nav.getBoundingClientRect();
+			const linkRect = active.getBoundingClientRect();
+			ind.style.opacity = "1";
+			ind.style.width = `${linkRect.width}px`;
+			ind.style.transform = `translateX(${linkRect.left - navRect.left}px)`;
+		};
+
+		update();
+		window.addEventListener("resize", update);
+		return () => window.removeEventListener("resize", update);
+	}, [pathname]);
+
 	return (
 		<>
 			<header className="site-header">
-				<nav className="site-header__nav" aria-label="Навигация">
+				<nav
+					ref={navRef}
+					className="site-header__nav"
+					aria-label="Навигация"
+				>
 					{NAV_ITEMS.map((item) => {
 						const Icon = item.icon;
 						const active = isActive(pathname, item.href);
@@ -51,6 +83,11 @@ export function SiteHeader() {
 						);
 					})}
 					<FavoritesLink />
+					<span
+						ref={indicatorRef}
+						className="site-header__indicator"
+						aria-hidden="true"
+					/>
 				</nav>
 			</header>
 

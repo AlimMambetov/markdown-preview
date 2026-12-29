@@ -57,7 +57,7 @@ content/
 - `tags/page.tsx` — облако тегов + фильтр.
 - `tags/[tag]/page.tsx` — заметки по тегу.
 - `globals.scss` — точка входа стилей (`@use` партиалов).
-- `layout.tsx` — корневой layout: `<ViewTransitions>`, скрипты, сайдбар, шапка, переходы, лайтбокс, CodeCopy.
+- `layout.tsx` — корневой layout: `<ViewTransitions>`, CSS-переменные ширин из `site.json`, скрипты, сайдбар, шапка, переходы, лайтбокс, CodeCopy.
 - `not-found.tsx` — 404.
 - `page.tsx` — главная (корневое дерево, заголовок из `site.json`).
 

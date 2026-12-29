@@ -45,13 +45,9 @@
   animation: none;
 }
 
-/* Сайдбар, шапка, мобильное меню — фиксированные, без анимации */
+/* Сайдбар и мобильное меню — фиксированные, без анимации */
 .sidebar {
   view-transition-name: sidebar;
-}
-
-.site-header {
-  view-transition-name: site-header;
 }
 
 .mobile-nav {
@@ -60,8 +56,6 @@
 
 ::view-transition-old(sidebar),
 ::view-transition-new(sidebar),
-::view-transition-old(site-header),
-::view-transition-new(site-header),
 ::view-transition-old(mobile-nav),
 ::view-transition-new(mobile-nav) {
   animation: none;

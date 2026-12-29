@@ -59,7 +59,7 @@ svg {
 
 .container {
   width: 100%;
-  max-width: 820px;
+  max-width: var(--content-width, 820px);
   margin: 0 auto;
   padding: 2rem 1.25rem;
   transition: max-width 0.3s ease;
@@ -67,7 +67,7 @@ svg {
 
 @media (min-width: $bp-pinned) {
   html[data-wide="true"] .container {
-    max-width: 1100px;
+    max-width: var(--wide-width, 1100px);
   }
 }
 

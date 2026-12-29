@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import { Star } from "lucide-react";
@@ -12,7 +13,13 @@ export function FavoritesLink() {
 		read: () => getFavorites(),
 		event: FAVORITES_EVENT,
 	});
-	const count = list.length;
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
+
+	const count = mounted ? list.length : 0;
 
 	const active =
 		pathname === "/favorites" || pathname?.startsWith("/favorites/");

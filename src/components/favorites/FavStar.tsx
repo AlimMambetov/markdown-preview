@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Star } from "lucide-react";
 import {
 	FAVORITES_EVENT,
@@ -19,7 +20,13 @@ export function FavStar({
 		read: () => getFavorites(),
 		event: FAVORITES_EVENT,
 	});
-	const active = list.includes(slug);
+	const [mounted, setMounted] = useState(false);
+
+	useEffect(() => {
+		setMounted(true);
+	}, []);
+
+	const active = mounted && list.includes(slug);
 
 	return (
 		<button

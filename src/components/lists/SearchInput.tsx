@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTransitionRouter } from "next-view-transitions";
+import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 
 export function SearchInput({ initial = "" }: { initial?: string }) {
@@ -9,6 +9,14 @@ export function SearchInput({ initial = "" }: { initial?: string }) {
 	const [value, setValue] = useState(initial);
 	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const didMount = useRef(false);
+	const inputRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		const t = setTimeout(() => {
+			inputRef.current?.focus({ preventScroll: true });
+		}, 50);
+		return () => clearTimeout(t);
+	}, []);
 
 	useEffect(() => {
 		if (!didMount.current) {
@@ -39,12 +47,12 @@ export function SearchInput({ initial = "" }: { initial?: string }) {
 				<Search size={16} />
 			</span>
 			<input
+				ref={inputRef}
 				type="search"
 				className="search__input"
 				placeholder="Поиск по заметкам…"
 				value={value}
 				onChange={(e) => setValue(e.target.value)}
-				autoFocus
 				aria-label="Поиск по заметкам"
 			/>
 		</form>
