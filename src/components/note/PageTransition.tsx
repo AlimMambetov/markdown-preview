@@ -13,7 +13,6 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 			first.current = false;
 			return;
 		}
-		// сбрасываем скролл наверх при смене страницы
 		window.scrollTo(0, 0);
 	}, [pathname]);
 

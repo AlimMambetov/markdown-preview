@@ -214,12 +214,10 @@
       "bases:Создать новую базу": false,
       "audio-recorder:Начать/остановить запись": false,
       "obsidian-git:Open Git source control": false,
-      "table-editor-obsidian:Advanced Tables Toolbar": false,
-      "code-space:Open code space dashboard": false,
-      "lean-terminal:Open Lean Terminal": false
+      "table-editor-obsidian:Advanced Tables Toolbar": false
     }
   },
-  "active": "b7b8d44b766801bb",
+  "active": "0e023aa9fac0da08",
   "lastOpenFiles": [
     "content/features/favorites.md",
     "content/features/cover.md",

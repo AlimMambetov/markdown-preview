@@ -16,14 +16,20 @@ type FavItem = {
 
 export default function FavoritesPage() {
 	const favs = useFavoriteSlugs();
-	const slugs = Array.from(favs);
-	const key = slugs.join(",");
-
+	const [mounted, setMounted] = useState(false);
 	const [items, setItems] = useState<FavItem[]>([]);
 	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
+		setMounted(true);
+	}, []);
+
+	const slugs = mounted ? Array.from(favs) : [];
+	const key = slugs.join(",");
+
+	useEffect(() => {
 		let cancelled = false;
+		if (!mounted) return;
 		if (!key) {
 			setItems([]);
 			setLoading(false);
@@ -45,13 +51,13 @@ export default function FavoritesPage() {
 		return () => {
 			cancelled = true;
 		};
-	}, [key]);
+	}, [mounted, key]);
 
 	return (
 		<main className="container">
 			<div className="note__head">
 				<h1 className="home__title">Избранное</h1>
-				{slugs.length > 0 && (
+				{mounted && slugs.length > 0 && (
 					<button
 						type="button"
 						className="fav-clear"
@@ -63,9 +69,9 @@ export default function FavoritesPage() {
 				)}
 			</div>
 
-			{loading && <p className="empty">Загрузка…</p>}
+			{mounted && loading && <p className="empty">Загрузка…</p>}
 
-			{!loading && slugs.length === 0 && (
+			{mounted && !loading && slugs.length === 0 && (
 				<p className="empty">
 					Пока ничего не добавлено. Нажмите{" "}
 					<Star size={14} style={{ verticalAlign: "middle" }} /> на заметке или
@@ -73,7 +79,7 @@ export default function FavoritesPage() {
 				</p>
 			)}
 
-			{!loading && items.length > 0 && (
+			{mounted && !loading && items.length > 0 && (
 				<ul className="node-list">
 					{items.map((item) => (
 						<li key={item.slug} className="node-list__item">

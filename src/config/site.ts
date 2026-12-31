@@ -6,11 +6,6 @@ export const SITE = {
 	title: siteConfig.title,
 	description: siteConfig.description,
 	lang: siteConfig.lang,
-	width: {
-		content: siteConfig.width.content,
-		wide: siteConfig.width.wide,
-		sidebar: siteConfig.width.sidebar,
-	},
 	defaults: {
 		theme: siteConfig.defaults.theme as ThemeDefault,
 		wide: siteConfig.defaults.wide,
@@ -26,5 +21,9 @@ export const SITE = {
 	},
 };
 
-export const PINNED_MIN = SITE.width.content + SITE.width.sidebar; // 1100
-export const WIDE_MIN = SITE.width.wide + SITE.width.sidebar; // 1380
+export const CONTENT_WIDTH = 820;
+export const WIDE_CONTENT_WIDTH = 1100;
+export const SIDEBAR_WIDTH = 280;
+
+export const PINNED_MIN = CONTENT_WIDTH + SIDEBAR_WIDTH; // 1100
+export const WIDE_MIN = WIDE_CONTENT_WIDTH + SIDEBAR_WIDTH; // 1380

@@ -2,11 +2,6 @@
 	"title": "Markdown Preview",
 	"description": "Obsidian notes preview",
 	"lang": "ru",
-	"width": {
-		"content": 820,
-		"wide": 1100,
-		"sidebar": 280
-	},
 	"defaults": {
 		"theme": "system",
 		"wide": false,

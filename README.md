@@ -31,7 +31,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - `src/lib/` — серверная и общая логика: `notes`, `tree`, `markdown`, `assets`, `collectionNav`, `backlinks`, `search`, `tags`, `access`, `cover`, `external`, `frontmatter`, `visibility`, `favorites`, `sidebarTreeState`, `theme`, `wideMode`, `date`, `cache`, `nav`, `scrollLock`, `callouts`, `wikilinks`.
 - `src/config/site.ts` — конфиг сайта (читает `site.json`), `PINNED_MIN`, `WIDE_MIN`.
 - `src/styles/` — SCSS-партиалы, точка входа — `src/app/globals.scss`.
-- `site.json` — главный конфиг проекта в корне (title, description, lang, ширины, дефолты, прелоадер, заголовок главной).
+- `site.json` — главный конфиг проекта в корне (title, description, lang, дефолты, прелоадер, заголовок главной).
 - `OPTIONS.md` — опции frontmatter; `STRUCTURE.md` — подробная структура.
 
 ## Конфигурация сайта (`site.json`)
@@ -43,11 +43,6 @@ Next.js-сайт, который читает Markdown-заметки из vault
   "title": "Markdown Preview",
   "description": "Obsidian notes preview",
   "lang": "ru",
-  "width": {
-    "content": 820,
-    "wide": 1100,
-    "sidebar": 280
-  },
   "defaults": {
     "theme": "system",
     "wide": false,
@@ -66,7 +61,6 @@ Next.js-сайт, который читает Markdown-заметки из vault
 
 - `title`, `description` — идут в `metadata` (`layout.tsx`).
 - `lang` — `<html lang>`.
-- `width.content`, `width.wide`, `width.sidebar` — из них считаются `PINNED_MIN = content + sidebar`, `WIDE_MIN = wide + sidebar`. Значения также прокидываются в CSS-переменные (`--content-width`, `--wide-width`, `--sidebar-width`, `--pinned-min`, `--wide-min`) на `<html>` и используются в `_base.scss`, `_sidebar.scss`, `_header.scss` (ширины и `margin-left`).
 - `defaults.theme` — `"system" | "light" | "dark"`: что применять при первом входе (если в `localStorage` пусто).
 - `defaults.wide` — включать ли wide-режим по умолчанию (если в `localStorage` пусто и ширина ≥ `WIDE_MIN`).
 - `defaults.sidebarOpen` — открыт ли сайдбар по умолчанию на широком экране.
@@ -74,13 +68,15 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - `preloader.minShow`, `preloader.fade` — тайминги прелоадера (мс).
 - `home.title` — заголовок на главной странице.
 
+Ширины (`content: 820`, `wide: 1100`, `sidebar: 280`) и брейкпоинты (`640/1100/1380`) зафиксированы в коде (`src/config/site.ts` и `src/styles/_variables.scss`) — в `site.json` их нет.
+
 ## Возможности
 
 ### Контент и роутинг
 
 - Чтение всех `.md` из `content/` (скрытые `.`-файлы/папки игнорируются).
 - Главная `/` — корневые папки и файлы; `/folder` — содержимое папки; `index.md` рендерится как описание папки.
-- Вложенность любой глубины; `generateStaticParams` (SSG, исключает `locked`/`password`/`expires`); хлебные крошки; плавная смена страниц (View Transitions API через `next-view-transitions`; сайдбар/шапка/мобильное меню исключены из анимации).
+- Вложенность любой глубины; `generateStaticParams` (SSG, исключает `locked`/`password`/`expires`); хлебные крошки; плавная смена страниц (View Transitions API через `next-view-transitions`; сайдбар/мобильное меню исключены из анимации).
 - Полноэкранный прелоадер при каждой загрузке сайта (`AppPreloader`, тайминги из `site.json`).
 
 ### Markdown
@@ -127,7 +123,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 ### Сайдбар и навигация
 
 - Дерево папок/файлов слева, анимация раскрытия (`grid-template-rows`).
-- **≥ 1100px (`PINNED_MIN`)**: сайдбар закреплён слева, контент сдвигается (`html[data-sidebar-pinned] .layout-shell { margin-left: var(--sidebar-width) }`); при загрузке открыт по умолчанию (если `defaults.sidebarOpen`); оверлея нет, скролл не блокируется.
+- **≥ 1100px (`PINNED_MIN`)**: сайдбар закреплён слева, контент сдвигается (`html[data-sidebar-pinned] .layout-shell { margin-left: 280px }`); при загрузке открыт по умолчанию (если `defaults.sidebarOpen`); оверлея нет, скролл не блокируется.
 - **< 1100px**: сайдбар выезжающий с оверлеем; закрытие — `✕`, клик по оверлею/ссылке, свайп влево (Esc не закрывает).
 - **≤ 640px**: открытие из нижнего бара («Меню»), панель на весь экран.
 - В шапке сайдбара: слева — тема и wide, по центру «Дерево», справа `✕` (иконка `X`).
@@ -142,7 +138,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 
 - Доступен при `width ≥ 1380px` (`WIDE_MIN = wide + sidebar`). Кнопка в шапке сайдбара; при меньшей ширине скрыта, `data-wide` принудительно `false`.
 - Состояние в `localStorage` (`wide-mode`), `WideScript` без FOUC; при пустом `localStorage` — `defaults.wide` из `site.json`.
-- `html[data-wide="true"] .container { max-width: var(--wide-width) }`, `transition: max-width 0.3s ease`; шапка синхронизирована.
+- `html[data-wide="true"] .container { max-width: 1100px }`, `transition: max-width 0.3s ease`; шапка синхронизирована.
 
 ### Действия с заметкой
 
@@ -208,6 +204,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Через `next-view-transitions` (View Transitions API).
 - Анимируется только `.page-transition` (`view-transition-name: page-content`) — плавный слайд вверх + fade (`0.45s`, `cubic-bezier(0.22, 1, 0.36, 1)`).
 - Сайдбар и мобильное меню зафиксированы (`view-transition-name` + `animation: none`) — не мигают и не «плывут»; шапка попадает в `root` (который не анимируется), поэтому активный пункт меняется сразу.
+- `PageTransition` сбрасывает скролл наверх при смене `pathname`.
 - `prefers-reduced-motion` отключает анимацию.
 
 ### UI
@@ -290,5 +287,5 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `site.json` в корне — единая точка настройки под новый проект (`src/config/site.ts` читает его через `../../site.json`).
 - `html { scrollbar-gutter: stable; }` — нет дёрганья по ширине при появлении/исчезновении скролла.
 - `ImageLightbox` на мобилке поддерживает перетаскивание одним пальцем и pinch-to-zoom; картинка изначально вписана в экран, зум — через `transform` от вписанного размера.
-- `PageTransition` сбрасывает скролл наверх при смене `pathname`.
+- `PageTransition` сбрасывает скролл наверх при смене `pathname` (восстановление позиции не реализовано).
 - `SiteHeader`: `usePathname` — из `next/navigation`, `Link` — из `next-view-transitions`; активный индикатор — один плавно переезжающий элемент.
