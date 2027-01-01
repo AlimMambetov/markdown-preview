@@ -136,9 +136,11 @@
     border-color 0.15s ease,
     background 0.15s ease;
 
-  &:hover {
-    color: var(--accent);
-    border-color: var(--accent);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
   }
 
   &--copied {
@@ -155,8 +157,10 @@
   }
 }
 
-.note__content pre:hover .code-copy {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .note__content pre:hover .code-copy {
+    opacity: 1;
+  }
 }
 
 .note__content pre:focus-within .code-copy {

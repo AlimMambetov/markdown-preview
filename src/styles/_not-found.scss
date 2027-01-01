@@ -38,10 +38,12 @@
       border-color 0.15s,
       color 0.15s;
 
-    &:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      text-decoration: none;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        text-decoration: none;
+      }
     }
   }
 }

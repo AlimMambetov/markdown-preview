@@ -29,9 +29,11 @@
     align-items: center;
     gap: 0.25rem;
 
-    &:hover {
-      color: var(--accent);
-      text-decoration: none;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--accent);
+        text-decoration: none;
+      }
     }
   }
 }

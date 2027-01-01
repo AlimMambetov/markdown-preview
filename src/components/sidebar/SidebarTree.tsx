@@ -69,7 +69,9 @@ function TreeNodeItem({
 		);
 	}
 
-	const hasChildren = node.children.length > 0;
+	const hasChildren = node.children.some(
+		(child) => !(child.type === "file" && child.name === "index.md")
+	);
 
 	return (
 		<li className="sidebar-tree__item">
@@ -106,16 +108,21 @@ function TreeNodeItem({
 				>
 					<div className="sidebar-tree__collapse-inner">
 						<ul className="sidebar-tree__children">
-							{node.children.map((child) => (
-								<TreeNodeItem
-									key={child.slug}
-									node={child}
-									depth={depth + 1}
-									favs={favs}
-									treeState={treeState}
-									mounted={mounted}
-								/>
-							))}
+							{node.children
+								.filter(
+									(child) =>
+										!(child.type === "file" && child.name === "index.md")
+								)
+								.map((child) => (
+									<TreeNodeItem
+										key={child.slug}
+										node={child}
+										depth={depth + 1}
+										favs={favs}
+										treeState={treeState}
+										mounted={mounted}
+									/>
+								))}
 						</ul>
 					</div>
 				</div>
@@ -137,12 +144,16 @@ export function SidebarTree({ nodes }: { nodes: TreeNode[] }) {
 		event: TREE_STATE_EVENT,
 	});
 
-	if (nodes.length === 0) {
+	const visibleNodes = nodes.filter(
+		(node) => !(node.type === "file" && node.name === "index.md")
+	);
+
+	if (visibleNodes.length === 0) {
 		return <p className="sidebar-tree__empty">Пусто</p>;
 	}
 	return (
 		<ul className="sidebar-tree">
-			{nodes.map((node) => (
+			{visibleNodes.map((node) => (
 				<TreeNodeItem
 					key={node.slug}
 					node={node}

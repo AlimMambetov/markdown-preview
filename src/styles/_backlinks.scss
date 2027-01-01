@@ -51,8 +51,10 @@
     background: var(--bg-soft);
     transition: border-color 0.15s;
 
-    &:hover {
-      border-color: var(--accent);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: var(--accent);
+      }
     }
   }
 
@@ -65,9 +67,11 @@
     color: var(--text);
     text-decoration: none;
 
-    &:hover {
-      color: var(--accent);
-      text-decoration: none;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--accent);
+        text-decoration: none;
+      }
     }
   }
 

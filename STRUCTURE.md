@@ -3,7 +3,7 @@
 ## Корень
 
 - `content/` — vault Obsidian, единственный источник контента.
-- `public/` — статика.
+- `public/` — статика (`icon.svg` — favicon).
 - `src/` — исходный код.
 - `site.json` — главный конфиг проекта (title, description, lang, ширины, дефолты, прелоадер, заголовок главной).
 - `OPTIONS.md` — справочник по опциям frontmatter и правилам.

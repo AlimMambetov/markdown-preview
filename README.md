@@ -24,6 +24,7 @@ Next.js-сайт, который читает Markdown-заметки из vault
 Кратко:
 
 - `content/` — vault Obsidian: заметки, папки, `_assets/`, `book/` (пример книги), `test.md`.
+- `public/` — статика (`icon.svg` — favicon).
 - `src/app/` — App Router: страницы, API-роуты, `layout.tsx`, `globals.scss`.
 - `src/components/` — UI, разбит на папки (`actions`, `controls`, `favorites`, `lists`, `navigation`, `note`, `sidebar`, `ui`), в каждой `index.ts`.
 - `src/hooks/` — `useStorageValue`, `useFavorites`.
@@ -69,6 +70,8 @@ Next.js-сайт, который читает Markdown-заметки из vault
 - `home.title` — заголовок на главной странице.
 
 Ширины (`content: 820`, `wide: 1100`, `sidebar: 280`) и брейкпоинты (`640/1100/1380`) зафиксированы в коде (`src/config/site.ts` и `src/styles/_variables.scss`) — в `site.json` их нет.
+
+Favicon (`public/icon.svg`) подключается через `metadata.icons` в `layout.tsx`.
 
 ## Возможности
 
@@ -129,6 +132,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - В шапке сайдбара: слева — тема и wide, по центру «Дерево», справа `✕` (иконка `X`).
 - Сверху дерева — секция «Избранное» со счётчиком и ссылкой на `/favorites`.
 - В дереве скрыты `visible: false`, `locked`, `_`; `password`-файлы видны с иконкой замка; у избранных — звёздочка.
+- **`index.md` не показываются в дереве** (ни в корне, ни внутри папок) — они открываются по URL самой папки.
 - Состояние раскрытия папок сохраняется в `localStorage` (`sidebar-tree-open`); по умолчанию все папки свёрнуты (`defaults.treeFoldersOpen: false`).
 - Верхняя шапка: «Главная», «Подборки», «Теги», «Поиск», «Избранное» (иконки lucide), ширина синхронизирована с `.container` (820 / 1100 при wide).
 - Активная ссылка: цвет `--accent`; подчёркивание рисует один плавно переезжающий индикатор (`.site-header__indicator`, `transform`/`width` с `transition`) — при смене страницы он «перетекает» к активному пункту.
@@ -197,7 +201,9 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 
 - Светлая/тёмная (`:root[data-theme]`), первый вход — по `defaults.theme` из `site.json` (`system` → системная), дальше — `localStorage`.
 - Кнопка в шапке сайдбара (`Sun`/`Moon`), `ThemeScript` через `useServerInsertedHTML` (без FOUC), синхронизация через `storage`/`themechange`.
-- Токены `--danger`, `--success`, `--fav-gold`, `--toast-bg`, `--toast-text`, `--toast-border` вынесены в `_variables.scss`.
+- Токены `--danger`, `--success`, `--fav-gold`, `--toast-bg`, `--toast-text`, `--toast-border`, `--text-strong` вынесены в `_variables.scss`.
+- Светлая тема мягкая: `--bg: #fbfbfa`, `--bg-soft: #f4f5f7`, `--text: #24292f`, `--text-strong: #1f2328`, `--border: #e2e5e9`.
+- `blockquote` в контенте: `border-left: 3px solid var(--accent)`, `color: var(--text)`, `background: var(--bg-soft)` — заметно и в тёмной теме.
 
 ### Переходы между страницами
 
@@ -215,7 +221,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - `user-select: none` на UI-хроме; `user-select: text` на `.note__content` и полях ввода.
 - В `_base.scss`: `img, video, audio { user-select: none; }`; `-webkit-tap-highlight-color: transparent`.
 - Счётчик «эл.» у папок — только видимые (без `index.md`, `visible: false`, `locked`, `password`, `_`).
-- Стили разбиты на партиалы в `src/styles/`; hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)`.
+- Стили разбиты на партиалы в `src/styles/`; hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)` (в `_node-list`, `_note-nav`, `_not-found`, `_password-gate`, `_tags`, `_wikilinks`, `_backlinks`, `_breadcrumbs`, `_code`, `_note`, `_header`, `_sidebar`, `_actions`, `_favorites`, `_lightbox`).
 - Брейкпоинты (`$bp-mobile`, `$bp-pinned`, `$bp-wide`) вынесены в `_variables.scss`.
 - На мобилке `.note__head` не переносится (`flex-wrap: nowrap`), заголовок `flex: 1; min-width: 0`, кнопка действий по центру.
 
@@ -230,6 +236,34 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Новые медиафайлы в `content/` автоматически идут через LFS.
 - Все, кто клонирует репозиторий, должны иметь установленный `git-lfs`.
 
+### Деплой на Vercel и Git LFS
+
+Медиа в `content/` отслеживаются через Git LFS. По умолчанию Vercel **не вытягивает LFS-объекты** — в деплой попадают текстовые указатели (LFS pointers) вместо картинок/видео, и `/api/assets/...` отдаёт битый файл (`version https://git-lfs.github.com/spec/v1`).
+
+**Решение 1 — включить LFS в настройках Vercel (быстро):**
+
+1. Project → **Settings → Git → Git Large File Storage** → включить.
+2. **Передеплоить** проект (Deployments → ⋯ → Redeploy, или `vercel redeploy https://<домен>`) — настройка применяется только к новым деплоям.
+3. Проверить: открыть `/api/assets/_assets/1.png` — должна отдаваться картинка, а не LFS-указатель.
+
+**Решение 2 — отключить LFS для `content/` (надёжно):**
+
+1. Убрать правило для `content/**/*` из `.gitattributes`.
+2. Выполнить:
+   ```bash
+   git lfs untrack "content/**"
+   git rm --cached -r content/
+   git add content/
+   git commit -m "fix: store content media as regular files (no LFS)"
+   ```
+3. Запушить и передеплоить.
+
+Также проверить:
+
+- регистр путей (Vercel на Linux чувствителен к регистру — `Image.jpg` ≠ `image.jpg`);
+- `.vercelignore` не должен исключать `content/` и `public/`;
+- если используется `next/image` для внешних URL — домены должны быть в `images.remotePatterns`.
+
 ## Что пока НЕ реализовано
 
 - Граф связей.
@@ -238,6 +272,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - `updated: git` (настоящее время из git вместо `mtime`).
 - Закладки как сохранённая позиция/прогресс чтения (сейчас избранное — единая сущность).
 - `features`-выключатели разделов (пока все возможности включены всегда).
+- Восстановление позиции скролла при возврате «назад» (сейчас `PageTransition` сбрасывает скролл наверх).
 
 ## Запуск
 
@@ -269,7 +304,7 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `PasswordGate` — клиентский; `sessionStorage` (`pw:<slug>`); контент грузит через `/api/note-content`; после разблокировки рендерит полную страницу.
 - `password` в `index.md` папки игнорируется (только файлы).
 - `AppPreloader` — полноэкранный лоадер при каждой загрузке (тайминги из `site.json`).
-- Избранное читается только на клиенте (localStorage), синхронизация через `favchange`/`storage`; SSR-рендер звёздочек/счётчиков — нейтральный (`mounted`-паттерн в `FavStar`, `FavButton`, `FavoritesLink`, `FavoritesSection`, `SidebarTree`).
+- Избранное читается только на клиенте (localStorage), синхронизация через `favchange`/`storage`; SSR-рендер звёздочек/счётчиков — нейтральный (`mounted`-паттерн в `FavStar`, `FavButton`, `FavoritesLink`, `FavoritesSection`, `SidebarTree`, `FavoritesPage`).
 - `/api/favorites` резолвит slug'и через `findNode` и пропускает `locked`/`visible: false`.
 - `FavStar` — клиентский островок, чтобы `NodeList` оставался серверным.
 - `src/lib/frontmatter.ts` — общие `parseAuthors`, `parseTags`, `parseUpdated`, `readFrontmatter` (используются `notes.ts`, `tree.ts`, `api/assets`).
@@ -280,7 +315,7 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `src/scripts/` — `ThemeScript`/`WideScript` (клиентские инжекторы через `useServerInsertedHTML`), `lib/` остаётся без `"use client"`.
 - `src/hooks/` — `useStorageValue` (общая подписка на localStorage + `storage`) и `useFavorites` (Set избранных).
 - `src/components/` разбит на папки (`actions`, `controls`, `favorites`, `lists`, `navigation`, `note`, `sidebar`, `ui`) с `index.ts` в каждой.
-- `SidebarTree` рендерит сохранённое состояние раскрытия и звёздочки только после `mounted` (избегает hydration mismatch); по умолчанию папки свёрнуты (`defaults.treeFoldersOpen`).
+- `SidebarTree` рендерит сохранённое состояние раскрытия и звёздочки только после `mounted` (избегает hydration mismatch); по умолчанию папки свёрнуты (`defaults.treeFoldersOpen`); `index.md` скрыты в дереве.
 - `ThemeToggle`/`WideToggle` рендерят нейтральное состояние до `mounted` (избегают hydration mismatch).
 - `src/styles/_favorites.scss` — отдельный партиал для избранного; `globals.scss` подключает его.
 - `src/styles/_transition.scss` — View Transitions API: анимируется только `.page-transition` (`view-transition-name: page-content`), сайдбар/мобильное меню зафиксированы (`view-transition-name` + `animation: none`), `root` не анимируется; шапка в `root` — активный пункт меняется сразу.
@@ -289,3 +324,4 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `ImageLightbox` на мобилке поддерживает перетаскивание одним пальцем и pinch-to-zoom; картинка изначально вписана в экран, зум — через `transform` от вписанного размера.
 - `PageTransition` сбрасывает скролл наверх при смене `pathname` (восстановление позиции не реализовано).
 - `SiteHeader`: `usePathname` — из `next/navigation`, `Link` — из `next-view-transitions`; активный индикатор — один плавно переезжающий элемент.
+- Favicon — `public/icon.svg`, подключён через `metadata.icons` в `layout.tsx`.

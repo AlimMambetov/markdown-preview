@@ -8,9 +8,11 @@
   align-items: center;
   gap: 0.25rem;
 
-  &:hover {
-    text-decoration: none;
-    border-bottom-style: solid;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      text-decoration: none;
+      border-bottom-style: solid;
+    }
   }
 
   &__lock {
