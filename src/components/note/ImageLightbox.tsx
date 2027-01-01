@@ -11,9 +11,11 @@ type State = {
 
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 5;
+const CLOSE_MS = 200;
 
 export function ImageLightbox() {
 	const [state, setState] = useState<State>(null);
+	const [closing, setClosing] = useState(false);
 	const [scale, setScale] = useState(1);
 	const [offset, setOffset] = useState({ x: 0, y: 0 });
 	const dragging = useRef(false);
@@ -23,10 +25,15 @@ export function ImageLightbox() {
 	const imgRef = useRef<HTMLImageElement>(null);
 
 	const close = useCallback(() => {
-		setState(null);
-		setScale(1);
-		setOffset({ x: 0, y: 0 });
-	}, []);
+		if (closing) return;
+		setClosing(true);
+		setTimeout(() => {
+			setState(null);
+			setClosing(false);
+			setScale(1);
+			setOffset({ x: 0, y: 0 });
+		}, CLOSE_MS);
+	}, [closing]);
 
 	// клик по картинкам внутри контента
 	useEffect(() => {
@@ -37,6 +44,7 @@ export function ImageLightbox() {
 			if (img.closest(".lightbox")) return;
 			e.preventDefault();
 			setState({ src: img.src, alt: img.alt });
+			setClosing(false);
 			setScale(1);
 			setOffset({ x: 0, y: 0 });
 		};
@@ -151,7 +159,7 @@ export function ImageLightbox() {
 
 	return (
 		<div
-			className="lightbox"
+			className={`lightbox${closing ? " lightbox--closing" : ""}`}
 			onClick={close}
 			onMouseMove={onMouseMove}
 			onMouseUp={onMouseUp}
@@ -188,18 +196,20 @@ export function ImageLightbox() {
 				onTouchMove={onTouchMove}
 				onTouchEnd={onTouchEnd}
 			>
-				{/* eslint-disable-next-line @next/next/no-img-element */}
-				<img
-					ref={imgRef}
-					src={state.src}
-					alt={state.alt}
-					className="lightbox__img"
-					style={{
-						transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
-						cursor: dragging.current ? "grabbing" : "grab",
-					}}
-					draggable={false}
-				/>
+				<div className="lightbox__img-wrap">
+					{/* eslint-disable-next-line @next/next/no-img-element */}
+					<img
+						ref={imgRef}
+						src={state.src}
+						alt={state.alt}
+						className="lightbox__img"
+						style={{
+							transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
+							cursor: dragging.current ? "grabbing" : "grab",
+						}}
+						draggable={false}
+					/>
+				</div>
 			</div>
 		</div>
 	);

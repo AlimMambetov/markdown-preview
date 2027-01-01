@@ -29,6 +29,8 @@ export function SiteHeader() {
 	const pathname = usePathname();
 	const navRef = useRef<HTMLElement>(null);
 	const indicatorRef = useRef<HTMLSpanElement>(null);
+	const mobileNavRef = useRef<HTMLElement>(null);
+	const mobileIndicatorRef = useRef<HTMLSpanElement>(null);
 
 	const openSidebar = () => {
 		window.dispatchEvent(new Event("sidebar-toggle"));
@@ -52,6 +54,31 @@ export function SiteHeader() {
 			ind.style.opacity = "1";
 			ind.style.width = `${linkRect.width}px`;
 			ind.style.transform = `translateX(${linkRect.left - navRect.left}px)`;
+		};
+
+		update();
+		window.addEventListener("resize", update);
+		return () => window.removeEventListener("resize", update);
+	}, [pathname]);
+
+	useEffect(() => {
+		const nav = mobileNavRef.current;
+		const ind = mobileIndicatorRef.current;
+		if (!nav || !ind) return;
+
+		const update = () => {
+			const active = nav.querySelector<HTMLElement>(
+				".mobile-nav__item--active"
+			);
+			if (!active) {
+				ind.style.opacity = "0";
+				return;
+			}
+			const navRect = nav.getBoundingClientRect();
+			const itemRect = active.getBoundingClientRect();
+			ind.style.opacity = "1";
+			ind.style.width = `${itemRect.width}px`;
+			ind.style.transform = `translateX(${itemRect.left - navRect.left}px)`;
 		};
 
 		update();
@@ -91,7 +118,11 @@ export function SiteHeader() {
 				</nav>
 			</header>
 
-			<nav className="mobile-nav" aria-label="Мобильная навигация">
+			<nav
+				ref={mobileNavRef}
+				className="mobile-nav"
+				aria-label="Мобильная навигация"
+			>
 				<button
 					type="button"
 					className="mobile-nav__item mobile-nav__item--action"
@@ -136,6 +167,11 @@ export function SiteHeader() {
 						</Link>
 					);
 				})}
+				<span
+					ref={mobileIndicatorRef}
+					className="mobile-nav__indicator"
+					aria-hidden="true"
+				/>
 			</nav>
 		</>
 	);

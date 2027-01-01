@@ -284,7 +284,7 @@ html[data-sidebar-pinned] .layout-shell {
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
 
   &__item {
     margin: 0;
@@ -358,6 +358,10 @@ html[data-sidebar-pinned] .layout-shell {
     overflow: hidden;
     text-overflow: ellipsis;
     transition: color 0.15s;
+
+    &--long {
+      font-size: 0.82rem;
+    }
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {

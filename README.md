@@ -88,6 +88,8 @@ Favicon (`public/icon.svg`) подключается через `metadata.icons`
 
 GFM, заголовки с `id`, якорные ссылки, сырой HTML, callouts, подсветка кода.
 
+Длинные ссылки и слова в абзацах/списках/таблицах переносятся (`overflow-wrap: anywhere`), не обрезаются.
+
 ### Подсветка кода
 
 - `rehype-highlight` (`detect: true`, `ignoreMissing: true`).
@@ -119,8 +121,9 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 
 ### Лайтбокс
 
-- Клик по картинке → полноэкранный оверлей; зум (колесо/кнопки/клавиши/pinch), перетаскивание (мышь/тач), закрытие (фон/`✕`/Esc), `lockScroll` с компенсацией ширины скроллбара.
+- Клик по картинке → полноэкранный оверлей; зум (колесо/кнопки/клавиши/pinch), перетаскивание (мышь/тач), закрытие (фон/`✕`/Esc), `lockScroll`.
 - Картинка изначально вписана в экран (`max-width: 100%; max-height: 100%; object-fit: contain`), зум идёт через `transform` от вписанного размера.
+- Анимация: фон (`lightbox`) плавно проявляется/гаснет (`opacity`), картинка (обёртка `.lightbox__img-wrap`) появляется со `scale(0.82) → 1` и `opacity 0 → 1` (`0.45s`, задержка `0.08s`), при закрытии — `opacity: 0`, `scale(0.9)`.
 - Кнопка закрытия — иконка `X` из `lucide-react`.
 
 ### Сайдбар и навигация
@@ -132,10 +135,12 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - В шапке сайдбара: слева — тема и wide, по центру «Дерево», справа `✕` (иконка `X`).
 - Сверху дерева — секция «Избранное» со счётчиком и ссылкой на `/favorites`.
 - В дереве скрыты `visible: false`, `locked`, `_`; `password`-файлы видны с иконкой замка; у избранных — звёздочка.
-- **`index.md` не показываются в дереве** (ни в корне, ни внутри папок) — они открываются по URL самой папки.
+- **`index.md` не показываются в дереве** (ни в корне, ни внутри папок).
 - Состояние раскрытия папок сохраняется в `localStorage` (`sidebar-tree-open`); по умолчанию все папки свёрнуты (`defaults.treeFoldersOpen: false`).
+- Шрифт дерева `0.95rem`; при длинном названии (не помещается в строку) срабатывает `sidebar-tree__link--long` (`0.82rem`) через `ResizeObserver`.
 - Верхняя шапка: «Главная», «Подборки», «Теги», «Поиск», «Избранное» (иконки lucide), ширина синхронизирована с `.container` (820 / 1100 при wide).
-- Активная ссылка: цвет `--accent`; подчёркивание рисует один плавно переезжающий индикатор (`.site-header__indicator`, `transform`/`width` с `transition`) — при смене страницы он «перетекает» к активному пункту.
+- Активная ссылка: цвет `--accent`; подчёркивание рисует один плавно переезжающий индикатор (`.site-header__indicator`).
+- Нижний мобильный бар: активный пункт подчёркивает плавно переезжающий индикатор (`.mobile-nav__indicator`), а не мгновенная `border-top-color`.
 - Hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)` — не залипают на тач-устройствах.
 
 ### Широкий режим (wide)
@@ -149,7 +154,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Панель иконок в шапке заметки (desktop) / кнопка с иконкой `Settings2` → bottom sheet (mobile).
 - Действия: **В избранное** (звёздочка), **Поделиться**, **Копировать ссылку** (тост), **Скопировать Markdown** (`/api/note-raw`, без frontmatter), **Скачать PDF** (`window.print()`).
 - Bottom sheet рендерится через портал (`document.body`), плавно открывается/закрывается, закрывается свайпом вниз (с текущей позиции пальца), по фону, `✕`, Esc; при открытом sheet скролл страницы заблокирован (`lockScroll`/`unlockScroll`).
-- Тост (fixed, авто-скрытие 2с), цвета через `--toast-bg`/`--toast-text`/`--toast-border` (светлый в светлой теме, тёмный в тёмной).
+- Тост (fixed, авто-скрытие 2с), цвета через `--toast-bg`/`--toast-text`/`--toast-border`.
 - Плавающая кнопка **«Наверх»** (`ScrollToTop`, `scrollY > 300`).
 - `@media print` скрывает UI.
 
@@ -160,6 +165,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Активная звезда — золотая (`--fav-gold`: `#ffc209` в светлой теме, `#f5c542` в тёмной), с плавным переходом цвета/масштаба.
 - Секция «Избранное» в сайдбаре (`FavoritesSection`), пункт «Избранное» в `SiteHeader` (desktop) — со счётчиками.
 - Страница `/favorites` — клиентская: список избранного (title, description, замок для password), кнопка «Очистить»; данные через `/api/favorites?slugs=...` (пропускает `locked`/`visible: false`).
+- «Очистить» открывает кастомный `ConfirmDialog` (портал, backdrop, появление снизу вверх без `scale` — `translateY(28px) → 0` + `opacity`, задержка `0.08s`, красная кнопка без серого бордера при ховере); после подтверждения вызывается `clearFavorites()`.
 - Избранным может быть файл и папка (глава). `password`-заметки показываются с замком.
 - В будущем: «закладки» как сохранённая позиция/прогресс чтения — отдельная сущность.
 
@@ -176,6 +182,12 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - `/collections` — список подборок с количеством заметок.
 - `/collections/[name]`: книжная — дерево корневой папки через `NodeList` (главы, с фильтром видимости); плоская — плоский список заметок.
 - Бейдж в списках кликабельный; в шапке заметки/папки — «Подборка: Название».
+
+### Навигация prev/next и `№`
+
+- Кнопки «‹ Предыдущая» / «Следующая ›» (на мобилке — только иконки-стрелки), `Link` из `next-view-transitions` — переходы с View Transitions.
+- `№{order}` показывается в шапке и футере **только если** есть `prev`/`next` или заметка/папка в коллекции (`hasCollection`).
+- Если есть и `prev`, и `next` — `№` выводится по центру между ними (`.note-nav__center`); если только одна кнопка — рядом с ней слева.
 
 ### Теги
 
@@ -215,15 +227,16 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 
 ### UI
 
-- 404, стилизация Markdown, кастомный скроллбар, `overflow-y: scroll` на `html`, `scrollbar-gutter: stable` (нет дёрганья по ширине при появлении/исчезновении скролла).
+- 404, стилизация Markdown, кастомный скроллбар, `overflow-y: scroll` на `html`, `scrollbar-gutter: stable`.
 - SVG-иконки `lucide-react`, выравнивание `inline-flex` + `gap`.
 - `NoteNavigation` адаптивен: верхняя скрывается при отсутствии скролла; на мобилке — только иконки-стрелки.
 - `user-select: none` на UI-хроме; `user-select: text` на `.note__content` и полях ввода.
 - В `_base.scss`: `img, video, audio { user-select: none; }`; `-webkit-tap-highlight-color: transparent`.
 - Счётчик «эл.» у папок — только видимые (без `index.md`, `visible: false`, `locked`, `password`, `_`).
-- Стили разбиты на партиалы в `src/styles/`; hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)` (в `_node-list`, `_note-nav`, `_not-found`, `_password-gate`, `_tags`, `_wikilinks`, `_backlinks`, `_breadcrumbs`, `_code`, `_note`, `_header`, `_sidebar`, `_actions`, `_favorites`, `_lightbox`).
+- Стили разбиты на партиалы в `src/styles/`; hover-эффекты обёрнуты в `@media (hover: hover) and (pointer: fine)`.
 - Брейкпоинты (`$bp-mobile`, `$bp-pinned`, `$bp-wide`) вынесены в `_variables.scss`.
 - На мобилке `.note__head` не переносится (`flex-wrap: nowrap`), заголовок `flex: 1; min-width: 0`, кнопка действий по центру.
+- `ConfirmDialog` — кастомный confirm (портал, `lockScroll`, закрытие по фону/`✕`/Esc, анимация снизу вверх без `scale`).
 
 ### Производительность
 
@@ -293,15 +306,15 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `updated: true` использует `mtime` (при чистом клоне/докере одинаковое время).
 - Клиентские компоненты не импортируют значения из `src/lib/tree.ts` (`fs`) — только `import type` / `filterVisibleTree`.
 - `Sidebar` закреплён при `width ≥ PINNED_MIN` (1100); при загрузке открыт по умолчанию на широком экране (если `defaults.sidebarOpen`).
-- `scrollLock` при открытом выезжающем сайдбаре/лайтбоксе/bottom sheet; блокирует `html` и `body` (`position: fixed` + сохранение `scrollY`).
-- `NoteNavigation` — клиентский (`ResizeObserver`).
+- `scrollLock`: блокирует `html`/`body` через `overflow: hidden` + `touch-action: none` на `body` (без `position: fixed`/`padding-right` — без скачков страницы).
+- `NoteNavigation` — клиентский (`ResizeObserver`); `Link` из `next-view-transitions`.
 - В `_header.scss` медиа-правило `641–1099px` синхронизировано с `PINNED_MIN`; wide-правило — с `WIDE_MIN` (1380).
 - `searchNotes` использует `notes.ts` (`fs`) — серверный; `SearchInput`/`TagFilter` — клиентские.
 - `callouts.ts` использует `lucide-static` (SVG-строки) — серверный.
 - `backlinks.ts` использует `getAllNotes()` + `fs` — серверный.
 - `CodeCopy` — клиентский, добавляет кнопки в `pre > code` после рендера.
 - `NoteActions` — клиентский; bottom sheet через портал; «Скачать PDF» вызывает `window.print()`; свайп-закрытие с плавной анимацией.
-- `PasswordGate` — клиентский; `sessionStorage` (`pw:<slug>`); контент грузит через `/api/note-content`; после разблокировки рендерит полную страницу.
+- `PasswordGate` — клиентский; `sessionStorage` (`pw:<slug>`); контент грузит через `/api/note-content`; после разблокировки рендерит полную страницу; `NoteNavigation` получает `hasCollection={!!data.collection}`.
 - `password` в `index.md` папки игнорируется (только файлы).
 - `AppPreloader` — полноэкранный лоадер при каждой загрузке (тайминги из `site.json`).
 - Избранное читается только на клиенте (localStorage), синхронизация через `favchange`/`storage`; SSR-рендер звёздочек/счётчиков — нейтральный (`mounted`-паттерн в `FavStar`, `FavButton`, `FavoritesLink`, `FavoritesSection`, `SidebarTree`, `FavoritesPage`).
@@ -315,13 +328,15 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `src/scripts/` — `ThemeScript`/`WideScript` (клиентские инжекторы через `useServerInsertedHTML`), `lib/` остаётся без `"use client"`.
 - `src/hooks/` — `useStorageValue` (общая подписка на localStorage + `storage`) и `useFavorites` (Set избранных).
 - `src/components/` разбит на папки (`actions`, `controls`, `favorites`, `lists`, `navigation`, `note`, `sidebar`, `ui`) с `index.ts` в каждой.
-- `SidebarTree` рендерит сохранённое состояние раскрытия и звёздочки только после `mounted` (избегает hydration mismatch); по умолчанию папки свёрнуты (`defaults.treeFoldersOpen`); `index.md` скрыты в дереве.
+- `SidebarTree` рендерит сохранённое состояние раскрытия и звёздочки только после `mounted` (избегает hydration mismatch); по умолчанию папки свёрнуты (`defaults.treeFoldersOpen`); `index.md` скрыты в дереве; длинные названия получают `sidebar-tree__link--long` (уменьшенный шрифт) через `ResizeObserver`.
 - `ThemeToggle`/`WideToggle` рендерят нейтральное состояние до `mounted` (избегают hydration mismatch).
 - `src/styles/_favorites.scss` — отдельный партиал для избранного; `globals.scss` подключает его.
+- `src/styles/_confirm.scss` — партиал для `ConfirmDialog`; `globals.scss` подключает его.
 - `src/styles/_transition.scss` — View Transitions API: анимируется только `.page-transition` (`view-transition-name: page-content`), сайдбар/мобильное меню зафиксированы (`view-transition-name` + `animation: none`), `root` не анимируется; шапка в `root` — активный пункт меняется сразу.
 - `site.json` в корне — единая точка настройки под новый проект (`src/config/site.ts` читает его через `../../site.json`).
 - `html { scrollbar-gutter: stable; }` — нет дёрганья по ширине при появлении/исчезновении скролла.
-- `ImageLightbox` на мобилке поддерживает перетаскивание одним пальцем и pinch-to-zoom; картинка изначально вписана в экран, зум — через `transform` от вписанного размера.
+- `ImageLightbox` на мобилке поддерживает перетаскивание одним пальцем и pinch-to-zoom; картинка изначально вписана в экран, зум — через `transform` от вписанного размера; появление/закрытие анимируется на обёртке `.lightbox__img-wrap` (`scale`/`opacity`), чтобы не конфликтовать с inline `transform` зума.
 - `PageTransition` сбрасывает скролл наверх при смене `pathname` (восстановление позиции не реализовано).
-- `SiteHeader`: `usePathname` — из `next/navigation`, `Link` — из `next-view-transitions`; активный индикатор — один плавно переезжающий элемент.
+- `SiteHeader`: `usePathname` — из `next/navigation`, `Link` — из `next-view-transitions`; активный индикатор — один плавно переезжающий элемент (`.site-header__indicator`); в мобильном баре — аналогичный `.mobile-nav__indicator`.
 - Favicon — `public/icon.svg`, подключён через `metadata.icons` в `layout.tsx`.
+- Длинные URL/слова переносятся (`overflow-wrap: anywhere` в `_note.scss` для `p`, `li`, `a`, `td`).

@@ -1,0 +1,160 @@
+@use "./variables" as *;
+
+// ============================================================
+// Confirm dialog
+// ============================================================
+
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: confirm-fade-in 0.25s ease both;
+  animation-delay: 0.06s;
+
+  &--closing {
+    animation: confirm-fade-out 0.2s ease both;
+    animation-delay: 0s;
+  }
+}
+
+.confirm-dialog {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem 1.1rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  animation: confirm-slide-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.08s;
+
+  &--closing {
+    animation: confirm-slide-out 0.2s ease both;
+    animation-delay: 0s;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__title {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  &__close {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 0.25rem;
+    border-radius: 6px;
+    display: inline-flex;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--accent);
+        background: var(--bg-soft);
+      }
+    }
+  }
+
+  &__message {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.45;
+    margin-bottom: 1rem;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  &__btn {
+    cursor: pointer;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition:
+      background 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+    }
+
+    &--danger {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--bg-soft);
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          border-color: var(--danger);
+          background: var(--danger);
+          color: #fff;
+        }
+      }
+    }
+  }
+}
+
+@keyframes confirm-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes confirm-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes confirm-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes confirm-slide-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}

@@ -5,6 +5,7 @@ import { Link } from "next-view-transitions";
 import { FileText, Folder, Lock, Star, Trash2 } from "lucide-react";
 import { clearFavorites } from "@/lib/favorites";
 import { useFavoriteSlugs } from "@/hooks";
+import { ConfirmDialog } from "@/components/ui";
 
 type FavItem = {
 	slug: string;
@@ -19,6 +20,7 @@ export default function FavoritesPage() {
 	const [mounted, setMounted] = useState(false);
 	const [items, setItems] = useState<FavItem[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [confirmOpen, setConfirmOpen] = useState(false);
 
 	useEffect(() => {
 		setMounted(true);
@@ -61,7 +63,7 @@ export default function FavoritesPage() {
 					<button
 						type="button"
 						className="fav-clear"
-						onClick={() => clearFavorites()}
+						onClick={() => setConfirmOpen(true)}
 					>
 						<Trash2 size={16} />
 						Очистить
@@ -105,6 +107,19 @@ export default function FavoritesPage() {
 					))}
 				</ul>
 			)}
+
+			<ConfirmDialog
+				open={confirmOpen}
+				title="Очистить избранное?"
+				message="Все отмеченные заметки и главы будут удалены из избранного."
+				confirmLabel="Очистить"
+				cancelLabel="Отмена"
+				onConfirm={() => {
+					clearFavorites();
+					setConfirmOpen(false);
+				}}
+				onCancel={() => setConfirmOpen(false)}
+			/>
 		</main>
 	);
 }

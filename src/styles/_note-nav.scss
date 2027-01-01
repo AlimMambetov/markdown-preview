@@ -51,6 +51,14 @@
     }
   }
 
+  &__center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    margin: 0 0.5rem;
+  }
+
   &__order {
     font-size: 0.8rem;
     padding: 0.2rem 0.55rem;

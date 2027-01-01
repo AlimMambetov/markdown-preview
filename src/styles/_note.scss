@@ -138,6 +138,7 @@
 
   p {
     margin: 0.75rem 0;
+    overflow-wrap: anywhere;
   }
 
   ul,
@@ -148,11 +149,16 @@
 
   li {
     margin: 0.25rem 0;
+    overflow-wrap: anywhere;
 
     input[type="checkbox"] {
       margin-right: 0.4rem;
       vertical-align: middle;
     }
+  }
+
+  a {
+    overflow-wrap: anywhere;
   }
 
   blockquote {
@@ -175,6 +181,7 @@
       padding: 0.5rem 0.75rem;
       border: 1px solid var(--border);
       text-align: left;
+      overflow-wrap: anywhere;
     }
 
     th {

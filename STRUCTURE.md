@@ -5,7 +5,7 @@
 - `content/` — vault Obsidian, единственный источник контента.
 - `public/` — статика (`icon.svg` — favicon).
 - `src/` — исходный код.
-- `site.json` — главный конфиг проекта (title, description, lang, ширины, дефолты, прелоадер, заголовок главной).
+- `site.json` — главный конфиг проекта (title, description, lang, дефолты, прелоадер, заголовок главной).
 - `OPTIONS.md` — справочник по опциям frontmatter и правилам.
 - `STRUCTURE.md` — этот файл.
 - `README.md` — обзор проекта.
@@ -52,12 +52,12 @@ content/
 - `api/release-proxy/[token]/route.ts` — прокси GitHub Releases (base64url, Range, MIME).
 - `collections/page.tsx` — список подборок.
 - `collections/[name]/page.tsx` — страница подборки (книжная — деревом, плоская — списком).
-- `favorites/page.tsx` — список избранного (клиентская).
+- `favorites/page.tsx` — список избранного (клиентская, с `ConfirmDialog`).
 - `search/page.tsx` — поиск.
 - `tags/page.tsx` — облако тегов + фильтр.
 - `tags/[tag]/page.tsx` — заметки по тегу.
 - `globals.scss` — точка входа стилей (`@use` партиалов).
-- `layout.tsx` — корневой layout: `<ViewTransitions>`, CSS-переменные ширин из `site.json`, скрипты, сайдбар, шапка, переходы, лайтбокс, CodeCopy.
+- `layout.tsx` — корневой layout: `<ViewTransitions>`, `metadata` (title, description, `icons: /icon.svg`), скрипты, сайдбар, шапка, переходы, лайтбокс, CodeCopy.
 - `not-found.tsx` — 404.
 - `page.tsx` — главная (корневое дерево, заголовок из `site.json`).
 
@@ -96,7 +96,7 @@ src/app/
 - `navigation/` — `Breadcrumbs`, `NoteNavigation`, `SiteHeader`.
 - `note/` — `Backlinks`, `CodeCopy`, `ImageLightbox`, `PageTransition`.
 - `sidebar/` — `Sidebar`, `SidebarTree`.
-- `ui/` — `AppPreloader`, `Loader`, `PasswordGate`.
+- `ui/` — `AppPreloader`, `Loader`, `PasswordGate`, `ConfirmDialog`.
 - В каждой папке — `index.ts` с реэкспортами.
 
 ```text
@@ -139,6 +139,7 @@ src/components/
     ├── AppPreloader.tsx
     ├── Loader.tsx
     ├── PasswordGate.tsx
+    ├── ConfirmDialog.tsx
     └── index.ts
 ```
 
@@ -193,7 +194,7 @@ src/scripts/
 - `markdown.ts` — `renderMarkdown` (unified-пайплайн).
 - `nav.ts` — `parseNavLink`.
 - `notes.ts` — `getAllNotes`, `getNote`, `NoteMeta`.
-- `scrollLock.ts` — `lockScroll` / `unlockScroll`.
+- `scrollLock.ts` — `lockScroll` / `unlockScroll` (overflow + touch-action, без фиксации body).
 - `search.ts` — `searchNotes`.
 - `sidebarTreeState.ts` — состояние дерева в `localStorage`, `TREE_STATE_EVENT`.
 - `tags.ts` — `getAllTags`, `getNotesByTag`.
@@ -232,29 +233,30 @@ src/lib/
 
 ## `src/styles/`
 
-- `_variables.scss` — цвета, `--danger`/`--success`, `--fav-gold`, `--toast-*`, брейкпоинты.
+- `_variables.scss` — цвета, `--danger`/`--success`, `--fav-gold`, `--toast-*`, `--text-strong`, брейкпоинты.
 - `_base.scss`
 - `_scrollbar.scss`
-- `_header.scss`
+- `_header.scss` — `site-header`, `site-header__indicator`, `mobile-nav`, `mobile-nav__indicator`.
 - `_breadcrumbs.scss`
 - `_node-list.scss`
-- `_note.scss`
+- `_note.scss` — типографика, `overflow-wrap: anywhere`, `blockquote` с `--accent`.
 - `_wikilinks.scss`
 - `_not-found.scss`
-- `_lightbox.scss`
+- `_lightbox.scss` — анимации фона и `.lightbox__img-wrap`.
 - `_media.scss`
-- `_note-nav.scss`
-- `_sidebar.scss`
+- `_note-nav.scss` — `note-nav`, `note-nav__center`.
+- `_sidebar.scss` — `sidebar-tree` (`0.95rem`, `--long`), индикаторы/кнопки.
 - `_tags.scss`
 - `_search.scss`
 - `_callouts.scss`
 - `_backlinks.scss`
 - `_actions.scss`
 - `_favorites.scss`
+- `_confirm.scss` — `ConfirmDialog`.
 - `_code.scss`
 - `_password-gate.scss`
 - `_loader.scss`
-- `_transition.scss`
+- `_transition.scss` — View Transitions API.
 
 ```text
 src/styles/
@@ -277,6 +279,7 @@ src/styles/
 ├── _backlinks.scss
 ├── _actions.scss
 ├── _favorites.scss
+├── _confirm.scss
 ├── _code.scss
 ├── _password-gate.scss
 ├── _loader.scss

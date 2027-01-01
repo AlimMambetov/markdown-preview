@@ -15,11 +15,13 @@ export function NoteNavigation({
 	next,
 	order,
 	variant = "footer",
+	hasCollection,
 }: {
 	prev?: NavLink;
 	next?: NavLink;
 	order?: number;
 	variant?: "header" | "footer";
+	hasCollection?: boolean;
 }) {
 	const [show, setShow] = useState(true);
 
@@ -44,6 +46,18 @@ export function NoteNavigation({
 
 	if (variant === "header" && !show) return null;
 
+	const showOrder =
+		order !== undefined &&
+		(prev !== undefined || next !== undefined || hasCollection === true);
+
+	const both = !!prev && !!next;
+	const orderNode =
+		showOrder && order !== undefined ? (
+			<span className="note-nav__order" title="Порядок">
+				№{order}
+			</span>
+		) : null;
+
 	return (
 		<nav
 			className={`note-nav note-nav--${variant}`}
@@ -61,12 +75,12 @@ export function NoteNavigation({
 						<span className="note-nav__text">Предыдущая</span>
 					</Link>
 				) : null}
-				{order !== undefined && (
-					<span className="note-nav__order" title="Порядок">
-						№{order}
-					</span>
-				)}
+				{!both && orderNode}
 			</div>
+
+			{both && orderNode && (
+				<div className="note-nav__center">{orderNode}</div>
+			)}
 
 			<div className="note-nav__side note-nav__side--right">
 				{next ? (

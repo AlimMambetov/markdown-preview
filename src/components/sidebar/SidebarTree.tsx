@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, FileText, Folder, Lock, Star } from "lucide-react";
 import type { TreeNode } from "@/lib/tree";
@@ -32,6 +32,19 @@ function TreeNodeItem({
 			? treeState[node.slug]
 			: defaultOpen;
 
+	const linkRef = useRef<HTMLAnchorElement>(null);
+	const [long, setLong] = useState(false);
+
+	useEffect(() => {
+		const el = linkRef.current;
+		if (!el) return;
+		const check = () => setLong(el.scrollWidth > el.clientWidth + 1);
+		check();
+		const ro = new ResizeObserver(check);
+		ro.observe(el);
+		return () => ro.disconnect();
+	}, [node.title, open]);
+
 	const toggle = () => {
 		if (node.type === "dir") setTreeOpen(node.slug, !open);
 	};
@@ -44,8 +57,9 @@ function TreeNodeItem({
 					style={{ paddingLeft: `${depth * 0.9 + 0.3}rem` }}
 				>
 					<Link
+						ref={linkRef}
 						href={`/${node.slug}`}
-						className="sidebar-tree__link sidebar-tree__link--file"
+						className={`sidebar-tree__link sidebar-tree__link--file${long ? " sidebar-tree__link--long" : ""}`}
 					>
 						{node.password && (
 							<Lock
@@ -89,7 +103,11 @@ function TreeNodeItem({
 				>
 					<ChevronRight size={14} />
 				</button>
-				<Link href={`/${node.slug}`} className="sidebar-tree__link">
+				<Link
+					ref={linkRef}
+					href={`/${node.slug}`}
+					className={`sidebar-tree__link${long ? " sidebar-tree__link--long" : ""}`}
+				>
 					<Folder size={14} />
 					{node.title}
 					{fav && (

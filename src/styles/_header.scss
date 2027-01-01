@@ -28,9 +28,11 @@
     text-decoration: none;
     transition: color 0.15s;
 
-    &:hover {
-      color: var(--accent);
-      text-decoration: none;
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--accent);
+        text-decoration: none;
+      }
     }
 
     &--active {
@@ -93,6 +95,21 @@
     align-items: center;
     gap: 0.25rem;
 
+    &__indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.15s ease;
+    }
+
     &__item {
       flex: 1;
       display: flex;
@@ -117,9 +134,11 @@
       -webkit-appearance: none;
       appearance: none;
 
-      &:hover {
-        color: var(--accent);
-        text-decoration: none;
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--accent);
+          text-decoration: none;
+        }
       }
 
       &--action {
@@ -128,7 +147,6 @@
 
       &--active {
         color: var(--accent);
-        border-top-color: var(--accent);
       }
     }
 
