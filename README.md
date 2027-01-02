@@ -84,7 +84,7 @@ Favicon (`public/icon.svg`) подключается через `metadata.icons`
 
 ### Markdown
 
-Пайплайн: md → preprocessExternalEmbeds → remark-parse → remarkBreaks → remarkAssets → remark-gfm → remarkWikiLinks → remarkCallouts → remark-rehype → rehype-raw → rehype-highlight → rehype-slug → rehype-autolink-headings → rehype-stringify → html.
+Пайплайн: md → preprocessExternalEmbeds → remark-parse → remarkBreaks → remarkAssets → remark-gfm → remarkQuoteSource → remarkCallouts → remarkWikiLinks → remark-rehype → rehype-raw → rehypeQuoteSource → rehype-highlight → rehype-slug → rehype-autolink-headings → rehype-stringify → html.
 
 GFM, заголовки с `id`, якорные ссылки, сырой HTML, callouts, подсветка кода.
 
@@ -117,6 +117,10 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - Типы: `note`, `info`, `tip`, `success`, `question`, `warning`, `failure`, `danger`, `bug`, `example`, `quote`, `abstract`, `todo`, `faq`, `important`.
 - Синтаксис: `> [!type]`, `> [!type] Заголовок`, `> [!type]-` (свёрнут), `> [!type]+` (развёрнут).
 - Рендер: `<div class="callout callout--type">` (или `<details>` для свёрнутых), SVG-иконка (`lucide-static`), стрелка `ChevronRight` в `<summary>`.
+- Иконка `note` — `StickyNote` (отличается от `info`).
+- Источник через `--` / `—` / `–` работает во **всех типах callouts** и в обычной цитате: последний абзац становится `footer.note__quote-source` (мелкий, справа, курсив).
+- В `callout__body` увеличен верхний отступ; у `.note__quote-source` внутри callout уменьшены отступы сверху/снизу.
+- В тёмной теме тело callout — `#e6e9ef`; источник и стрелка (`__chevron-wrap`) светлее (`#b7c0ce`).
 - Цвета по типам через CSS-переменные, адаптированы для тёмной темы.
 
 ### Лайтбокс
@@ -137,7 +141,7 @@ GFM, заголовки с `id`, якорные ссылки, сырой HTML, c
 - В дереве скрыты `visible: false`, `locked`, `_`; `password`-файлы видны с иконкой замка; у избранных — звёздочка.
 - **`index.md` не показываются в дереве** (ни в корне, ни внутри папок).
 - Состояние раскрытия папок сохраняется в `localStorage` (`sidebar-tree-open`); по умолчанию все папки свёрнуты (`defaults.treeFoldersOpen: false`).
-- Шрифт дерева `0.95rem`; при длинном названии (не помещается в строку) срабатывает `sidebar-tree__link--long` (`0.82rem`) через `ResizeObserver`.
+- Шрифт дерева `0.95rem`; при длинном названии срабатывает `sidebar-tree__link--long` (`0.86rem`) / `--very-long` (`0.78rem`) через `ResizeObserver`.
 - Верхняя шапка: «Главная», «Подборки», «Теги», «Поиск», «Избранное» (иконки lucide), ширина синхронизирована с `.container` (820 / 1100 при wide).
 - Активная ссылка: цвет `--accent`; подчёркивание рисует один плавно переезжающий индикатор (`.site-header__indicator`).
 - Нижний мобильный бар: активный пункт подчёркивает плавно переезжающий индикатор (`.mobile-nav__indicator`), а не мгновенная `border-top-color`.
@@ -328,7 +332,7 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `src/scripts/` — `ThemeScript`/`WideScript` (клиентские инжекторы через `useServerInsertedHTML`), `lib/` остаётся без `"use client"`.
 - `src/hooks/` — `useStorageValue` (общая подписка на localStorage + `storage`) и `useFavorites` (Set избранных).
 - `src/components/` разбит на папки (`actions`, `controls`, `favorites`, `lists`, `navigation`, `note`, `sidebar`, `ui`) с `index.ts` в каждой.
-- `SidebarTree` рендерит сохранённое состояние раскрытия и звёздочки только после `mounted` (избегает hydration mismatch); по умолчанию папки свёрнуты (`defaults.treeFoldersOpen`); `index.md` скрыты в дереве; длинные названия получают `sidebar-tree__link--long` (уменьшенный шрифт) через `ResizeObserver`.
+- `SidebarTree` рендерит сохранённое состояние раскрытия и звёздочки только после `mounted` (избегает hydration mismatch); по умолчанию папки свёрнуты (`defaults.treeFoldersOpen`); `index.md` скрыты в дереве; длинные названия получают `sidebar-tree__link--long` (`0.86rem`) / `--very-long` (`0.78rem`) (уменьшенный шрифт) через `ResizeObserver`.
 - `ThemeToggle`/`WideToggle` рендерят нейтральное состояние до `mounted` (избегают hydration mismatch).
 - `src/styles/_favorites.scss` — отдельный партиал для избранного; `globals.scss` подключает его.
 - `src/styles/_confirm.scss` — партиал для `ConfirmDialog`; `globals.scss` подключает его.
@@ -340,3 +344,6 @@ devDependencies: typescript, @types/node, @types/react, @types/react-dom, sass.
 - `SiteHeader`: `usePathname` — из `next/navigation`, `Link` — из `next-view-transitions`; активный индикатор — один плавно переезжающий элемент (`.site-header__indicator`); в мобильном баре — аналогичный `.mobile-nav__indicator`.
 - Favicon — `public/icon.svg`, подключён через `metadata.icons` в `layout.tsx`.
 - Длинные URL/слова переносятся (`overflow-wrap: anywhere` в `_note.scss` для `p`, `li`, `a`, `td`).
+- `remarkQuoteSource`/`rehypeQuoteSource` работают для всех callouts и обычных цитат: источник через `--`/`—`/`–` → `footer.note__quote-source`.
+- В `callouts.ts` после снятия маркера `[!type]` очищаются ведущие пустые узлы/`break` (`stripLeadingBlanks`), чтобы не было лишнего отступа в начале тела.
+- `remarkCallouts` сохраняет параграф с `note__quote-source` при фильтрации (`isQuoteSource`), чтобы источник не терялся.

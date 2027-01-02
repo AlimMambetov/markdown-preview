@@ -2,6 +2,7 @@ import { visit } from "unist-util-visit";
 import type { Root, Blockquote, RootContent } from "mdast";
 import type { Plugin } from "unified";
 import {
+	StickyNote,
 	Info,
 	Lightbulb,
 	CheckCircle2,
@@ -22,7 +23,7 @@ import {
 const CALLOUT_RE = /^\[!([a-zA-Z]+)\]([+-]?)\s*([^\n]*)/;
 
 const ICON_SVG: Record<string, string> = {
-	note: Info,
+	note: StickyNote,
 	info: Info,
 	tip: Lightbulb,
 	success: CheckCircle2,
@@ -89,6 +90,42 @@ function firstParagraphText(node: Blockquote): string | null {
 	return text;
 }
 
+function isBlankText(c: any): boolean {
+	return c?.type === "text" && !c.value.replace(/\s+/g, "").trim();
+}
+
+function isEmptyParagraph(node: any): boolean {
+	if (!node || node.type !== "paragraph") return false;
+	if (!node.children || node.children.length === 0) return true;
+	return node.children.every(
+		(c: any) =>
+			isBlankText(c) ||
+			c.type === "break" ||
+			(c.type === "html" && /^(<br\s*\/?>|\s*)$/i.test(c.value))
+	);
+}
+
+function stripLeadingBlanks(para: any) {
+	if (!para?.children) return;
+	while (para.children.length > 0) {
+		const c = para.children[0];
+		if (isBlankText(c) || c.type === "break") {
+			para.children.shift();
+			continue;
+		}
+		if (c.type === "html" && /^(<br\s*\/?>|\s*)$/i.test(c.value)) {
+			para.children.shift();
+			continue;
+		}
+		break;
+	}
+}
+
+function isQuoteSource(node: any): boolean {
+	const cls = node?.data?.hProperties?.className;
+	return Array.isArray(cls) && cls.includes("note__quote-source");
+}
+
 export const remarkCallouts: Plugin<[], Root> = () => {
 	return (tree) => {
 		visit(tree, "blockquote", (node: Blockquote, index, parent) => {
@@ -123,10 +160,16 @@ export const remarkCallouts: Plugin<[], Root> = () => {
 				}
 			}
 
+			stripLeadingBlanks(firstPara);
+
 			const bodyChildren = [...node.children];
-			if (firstPara.children.length === 0) {
+			if (firstPara.children.length === 0 || isEmptyParagraph(firstPara)) {
 				bodyChildren.shift();
 			}
+
+			const cleanedBody = bodyChildren.filter(
+				(c) => !isEmptyParagraph(c) || isQuoteSource(c)
+			);
 
 			const isDetails = collapse === "-" || collapse === "+";
 			const openAttr = collapse === "+" ? " open" : "";
@@ -147,7 +190,7 @@ export const remarkCallouts: Plugin<[], Root> = () => {
 							`</summary>` +
 							`<div class="callout__body">`,
 					} as any,
-					...bodyChildren,
+					...cleanedBody,
 					{ type: "html", value: `</div></details></div>` } as any,
 				];
 				parent.children.splice(index, 1, ...htmlNodes);
@@ -165,7 +208,7 @@ export const remarkCallouts: Plugin<[], Root> = () => {
 						`</div>` +
 						`<div class="callout__body">`,
 				} as any,
-				...bodyChildren,
+				...cleanedBody,
 				{ type: "html", value: `</div></div>` } as any,
 			];
 

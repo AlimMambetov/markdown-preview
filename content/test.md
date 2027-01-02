@@ -1,79 +1,121 @@
 ---
-title: Тестовая заметка
+title: Тестовая заметка asdas s ss  fddsdad   asdadsasdasdsad sas
 tags: [test, demo]
 cover: ["image-as.jpg", "image-mobile-as.jpg"]
 author: "Мамбетов Алим"
 ---
+## Проверка источника во всех callouts
 
-# Тестовая заметка
-
-
-
-**Ссылки на статьи:**
-- https://elementy.ru/novosti_nauki/433361/Vnutrennee_yadro_Zemli_deystvitelno_tverdoe_khotya_i_nemnogo_plastichnoe
-- https://scienceforum.ru/2016/article/2016020287
-- https://ru.wikipedia.org/wiki/%D0%92%D0%BD%D1%83%D1%82%D1%80%D0%B5%D0%BD%D0%BD%D0%B5%D0%B5_%D1%8F%D0%B4%D1%80%D0%BE_%D0%97%D0%B5%D0%BC%D0%BB%D0%B8
-- https://www.moneytimes.ru/articles/earth-inner-core-structure-5dl/126879/
-
-> привет это цитата
+> [!note]
+> Текст заметки. Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since 1966, when designers at Letraset and James Mosley, the librarian at St Bride Printing Library in London, took a 1914 Cicero translation and scrambled it to make dummy text for Letraset's Body Type sheets. It has survived not only many decades, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised thanks to these sheets and more recently with desktop publishing software like Aldus PageMaker and Microsoft 
+>
+> -- Источник nots
 
 
-## 1. Локальные изображения из _assets
+> [!note]
+> Текст заметки.
 
-![[image-as.jpg]]
+> [!info]
+> Информация.
+>
+> -- Источник info
 
-![[_assets/image-as.jpg]]
+> [!tip] Совет
+> Полезный совет.
+>
+> -- Источник tip
 
-![[image-as.jpg|200]]
+> [!success]
+> Успех.
+>
+> -- Источник success
 
-![[image-as.jpg|200x100]]
+> [!question]
+> Вопрос.
+>
+> -- Источник question
 
-## 2. Внешняя картинка
+> [!warning]
+> Предупреждение.
+>
+> -- Источник warning
 
-![[https://publish-01.obsidian.md/access/f786db9fac45774fa4f0d8112e232d67/Attachments/Engelbart.jpg]]
+> [!failure]
+> Ошибка.
+>
+> -- Источник failure
 
-![](https://publish-01.obsidian.md/access/f786db9fac45774fa4f0d8112e232d67/Attachments/Engelbart.jpg)
+> [!danger]
+> Опасность.
+>
+> -- Источник danger
 
-## 3. GitHub Releases — картинка
+> [!bug]
+> Баг.
+>
+> -- Источник bug
 
-![[https://github.com/AlimMambetov/markdown-preview/releases/download/static-files/image-as.png]]
+> [!example]
+> Пример.
+>
+> -- Источник example
 
-## 4. Локальное видео из _assets
+> [!abstract]
+> Аннотация.
+>
+> -- Источник abstract
 
-![[video-as.mp4]]
+> [!todo]
+> Задача.
+>
+> -- Источник todo
 
-![[video-as.mp4|480]]
+> [!faq]
+> FAQ.
+>
+> -- Источник faq
 
-## 5. Внешнее видео
+> [!important]
+> Важно.
+>
+> -- Источник important
 
-![[https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4]]
+> [!quote]
+> Цитата.
+>
+> -- Источник quote
 
-## 6. GitHub Releases — видео
+## Свёрнутые callouts с источником
 
-![[https://github.com/AlimMambetov/markdown-preview/releases/download/static-files/video-as.mp4]]
+> [!note]-
+> Свёрнутый note.
+>
+> -- Источник note-
 
-## 7. Локальное аудио из _assets
+> [!warning]+
+> Развёрнутый warning.
+>
+> -- Источник warning+
 
-![[audio-as.mp3]]
+> [!quote]-
+> Свёрнутая цитата.
+>
+> -- Источник quote-
 
-## 8. Внешнее аудио
+## Источник со ссылкой
 
-![[https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3]]
+> [!note]
+> Текст.
+>
+> -- [Источник](https://example.com)
 
-## 9. GitHub Releases — аудио
+> [!warning] Осторожно
+> Текст.
+>
+> -- [Коран, 55:19-20](https://quran.com/55/19)
 
-![[https://github.com/AlimMambetov/markdown-preview/releases/download/static-files/audio-as.mp3]]
+## Обычная цитата (контроль)
 
-## 10. Локальный PDF из _assets
-
-![[doc-as.pdf]]
-
-## 11. Несуществующие
-
-![[nonexistent.png]]
-
-![[nonexistent.mp4]]
-
-![[nonexistent.mp3]]
-
-![[nonexistent.pdf]]
+> «Текст цитаты»
+>
+> -- Источник обычной цитаты

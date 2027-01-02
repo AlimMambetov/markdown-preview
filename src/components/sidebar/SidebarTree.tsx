@@ -32,18 +32,9 @@ function TreeNodeItem({
 			? treeState[node.slug]
 			: defaultOpen;
 
-	const linkRef = useRef<HTMLAnchorElement>(null);
-	const [long, setLong] = useState(false);
-
-	useEffect(() => {
-		const el = linkRef.current;
-		if (!el) return;
-		const check = () => setLong(el.scrollWidth > el.clientWidth + 1);
-		check();
-		const ro = new ResizeObserver(check);
-		ro.observe(el);
-		return () => ro.disconnect();
-	}, [node.title, open]);
+	const titleLength = node.title.length;
+	const long = titleLength > 28;
+	const veryLong = titleLength > 40;
 
 	const toggle = () => {
 		if (node.type === "dir") setTreeOpen(node.slug, !open);
@@ -57,9 +48,8 @@ function TreeNodeItem({
 					style={{ paddingLeft: `${depth * 0.9 + 0.3}rem` }}
 				>
 					<Link
-						ref={linkRef}
 						href={`/${node.slug}`}
-						className={`sidebar-tree__link sidebar-tree__link--file${long ? " sidebar-tree__link--long" : ""}`}
+						className={`sidebar-tree__link sidebar-tree__link--file${long ? " sidebar-tree__link--long" : ""}${veryLong ? " sidebar-tree__link--very-long" : ""}`}
 					>
 						{node.password && (
 							<Lock
@@ -104,9 +94,8 @@ function TreeNodeItem({
 					<ChevronRight size={14} />
 				</button>
 				<Link
-					ref={linkRef}
 					href={`/${node.slug}`}
-					className={`sidebar-tree__link${long ? " sidebar-tree__link--long" : ""}`}
+					className={`sidebar-tree__link${long ? " sidebar-tree__link--long" : ""}${veryLong ? " sidebar-tree__link--very-long" : ""}`}
 				>
 					<Folder size={14} />
 					{node.title}

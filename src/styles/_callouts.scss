@@ -63,7 +63,7 @@
   }
 
   &__body {
-    padding: 0.6rem 0.85rem 0.75rem;
+    padding: 0.75rem 0.85rem 0.75rem;
     color: var(--text);
 
     > :first-child {
@@ -72,6 +72,25 @@
 
     > :last-child {
       margin-bottom: 0;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-top: 0.5rem;
+    }
+
+    .note__quote-source {
+      margin-top: 0.25rem;
+      margin-bottom: 0;
+      font-size: 0.8rem;
+      line-height: 1.3;
+    }
+
+    > .note__quote-source:last-child {
+      margin-bottom: -0.15rem;
     }
   }
 
@@ -107,10 +126,14 @@
     --callout-bg: rgba(207, 34, 46, 0.08);
   }
 
-  &--example,
-  &--quote {
+  &--example {
     --callout-accent: #6e7781;
     --callout-bg: rgba(110, 119, 129, 0.1);
+  }
+
+  &--quote {
+    --callout-accent: var(--accent);
+    --callout-bg: rgba(9, 105, 218, 0.08);
   }
 
   &--important {
@@ -120,33 +143,57 @@
 }
 
 :root[data-theme="dark"] .callout {
+  --callout-text: #e6e9ef;
+
+  &__chevron-wrap {
+    color: #b7c0ce;
+  }
+
+  &__body {
+    color: var(--callout-text);
+
+    .note__quote-source {
+      color: #b7c0ce;
+    }
+  }
+
   &--note,
   &--info,
   &--abstract {
-    --callout-bg: rgba(88, 166, 255, 0.12);
+    --callout-accent: #79c0ff;
+    --callout-bg: rgba(56, 139, 253, 0.18);
   }
   &--tip,
   &--success {
-    --callout-bg: rgba(63, 185, 80, 0.12);
+    --callout-accent: #56d364;
+    --callout-bg: rgba(46, 160, 67, 0.18);
   }
   &--question,
   &--faq {
-    --callout-bg: rgba(163, 113, 247, 0.14);
+    --callout-accent: #b083f0;
+    --callout-bg: rgba(163, 113, 247, 0.2);
   }
   &--warning,
   &--todo {
-    --callout-bg: rgba(210, 153, 34, 0.14);
+    --callout-accent: #e3b341;
+    --callout-bg: rgba(187, 128, 9, 0.2);
   }
   &--failure,
   &--danger,
   &--bug {
-    --callout-bg: rgba(248, 81, 73, 0.12);
+    --callout-accent: #ff7b72;
+    --callout-bg: rgba(248, 81, 73, 0.18);
   }
-  &--example,
+  &--example {
+    --callout-accent: #9da7b3;
+    --callout-bg: rgba(139, 148, 158, 0.16);
+  }
   &--quote {
-    --callout-bg: rgba(139, 148, 158, 0.14);
+    --callout-accent: #79c0ff;
+    --callout-bg: rgba(56, 139, 253, 0.2);
   }
   &--important {
-    --callout-bg: rgba(219, 109, 186, 0.12);
+    --callout-accent: #f778ba;
+    --callout-bg: rgba(219, 109, 186, 0.18);
   }
 }

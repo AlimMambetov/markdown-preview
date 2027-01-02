@@ -14,6 +14,7 @@ import { remarkAssets, buildAssetIndex } from "./assets";
 import { remarkCallouts } from "./callouts";
 import { getTree } from "./tree";
 import { proxifyGithubRelease } from "./external";
+import { remarkQuoteSource, rehypeQuoteSource } from "./quoteSource";
 
 function buildExistingSet(): {
 	existing: Set<string>;
@@ -92,9 +93,11 @@ export async function renderMarkdown(
 		.use(remarkAssets, { index, currentSlug, password })
 		.use(remarkGfm)
 		.use(remarkWikiLinks, { existing, passwordSlugs })
+		.use(remarkQuoteSource)
 		.use(remarkCallouts)
 		.use(remarkRehype, { allowDangerousHtml: true })
 		.use(rehypeRaw)
+		.use(rehypeQuoteSource)
 		.use(rehypeHighlight, { detect: true, ignoreMissing: true })
 		.use(rehypeSlug)
 		.use(rehypeAutolinkHeadings, {

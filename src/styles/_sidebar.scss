@@ -350,17 +350,27 @@ html[data-sidebar-pinned] .layout-shell {
     padding: 0.25rem 0.25rem;
     border-radius: 6px;
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.35rem;
     flex: 1;
     min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.3;
     transition: color 0.15s;
 
+    svg {
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
     &--long {
-      font-size: 0.82rem;
+      font-size: 0.86rem;
+    }
+
+    &--very-long {
+      font-size: 0.78rem;
     }
 
     @media (hover: hover) and (pointer: fine) {

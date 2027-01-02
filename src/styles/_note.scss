@@ -170,6 +170,37 @@
     border-radius: 0 6px 6px 0;
   }
 
+  .note__quote-source {
+    margin-top: 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-align: right;
+    font-style: italic;
+
+    p {
+      margin: 0;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  blockquote .note__quote-source {
+    font-style: italic;
+
+    a {
+      font-style: italic;
+    }
+  }
+
   table {
     width: 100%;
     margin: 1rem 0;
